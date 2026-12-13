@@ -165,7 +165,7 @@ ol {
   opacity: 1;
 }
 
-/* Optional Experimental SVG Lens Distortion */
+/* Liquid Glass Lens Filter */
 body.is-liquid-refract .glass-surface,
 body.is-liquid-refract .glass-pill {
   backdrop-filter: blur(var(--glass-blur)) saturate(205%) contrast(1.08) url(#liquid-glass-lens);

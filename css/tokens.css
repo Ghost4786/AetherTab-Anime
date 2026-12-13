@@ -1,5 +1,5 @@
 :root {
-  /* Core Glassmorphism Tokens (Live-updated via JS & boot.js) */
+  /* Core Glass Tokens (Live-updated via JS & boot.js) */
   --glass-bg: rgba(15, 20, 30, 0.35);
   --glass-bg-elevated: rgba(14, 19, 30, 0.64);
   --glass-bg-hover: rgba(255, 255, 255, 0.13);

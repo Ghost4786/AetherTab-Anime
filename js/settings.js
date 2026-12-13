@@ -445,7 +445,7 @@ function bindSettingsControls(overlayController) {
     const enabled = dom.liquidRefraction.checked;
     await onSettingsPatchCb({ liquidRefraction: enabled });
     applyVisualVariables(appSettings);
-    showToast(enabled ? 'Experimental lens distortion enabled' : 'Standard optical glass active');
+    showToast(enabled ? 'Liquid lens refraction on' : 'Liquid lens refraction off');
   });
 
   // Clock & Greeting

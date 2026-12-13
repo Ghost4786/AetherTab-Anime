@@ -456,7 +456,7 @@ function bindDockModal() {
   });
 }
 
-/* ---------------- visionOS Split-Pane Bookmarks Hub ---------------- */
+/* ---------------- Spotlight Bookmarks Hub ---------------- */
 
 const hasChromeBookmarks = () =>
   typeof chrome !== 'undefined' && Boolean(chrome.bookmarks && chrome.bookmarks.getTree);

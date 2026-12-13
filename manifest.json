@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AetherTab",
   "version": "1.0.0",
-  "description": "Ultra-clean, visionOS-inspired glassmorphism New Tab replacement with high-resolution anime artwork, synced bookmarks, and minimalist toggleable widgets.",
+  "description": "Dark glass New Tab extension with anime wallpapers, synced bookmarks, and movable widgets.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
