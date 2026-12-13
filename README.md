@@ -22,7 +22,7 @@ Minimal dark-glass New Tab extension for Chrome and Edge (Manifest V3). Pure HTM
 
 1. Download the repo (**Code → Download ZIP** and extract it) or clone it:
    ```bash
-   git clone https://github.com/ghost4786/AetherTab.git
+   git clone https://github.com/Ghost4786/AetherTab-Anime.git
    ```
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 
