@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Tab</title>
+  <script src="js/boot.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/wallpaper.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/dock.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <!-- Optional Liquid Glass Optical Displacement Filter -->
+  <svg class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="liquid-glass-lens" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="3" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.4" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Wallpaper Stage, Ambient Halo, Vignette & Etched Micro-Grain -->
+  <div id="wallpaper-stage" class="wallpaper-stage" aria-hidden="true">
+    <div class="wallpaper-fallback-gradient"></div>
+    <div id="wallpaper-boot-layer" class="wallpaper-boot-layer"></div>
+    <img id="wallpaper-layer-a" class="wallpaper-layer" alt="" decoding="async">
+    <img id="wallpaper-layer-b" class="wallpaper-layer" alt="" decoding="async">
+    <div class="wallpaper-dim-scrim"></div>
+    <div class="ambient-accent-halo"></div>
+    <div id="hero-vignette" class="hero-vignette"></div>
+    <div class="etched-grain-layer"></div>
+  </div>
+
+  <!-- Hover-to-Reveal Zen Exit Trigger -->
+  <button id="zen-exit-btn" class="zen-exit-btn glass-pill" data-liquid type="button" aria-label="Exit Zen Mode (Alt+Z)" title="Exit Zen Mode (Alt+Z / Esc)">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+      <line x1="1" y1="1" x2="23" y2="23"/>
+    </svg>
+    <span>Exit Zen</span>
+  </button>
+
+  <!-- Magnetic Layout Alignment Guides & Edit Bar -->
+  <div id="layout-guides" class="layout-guides" aria-hidden="true">
+    <div id="guide-line-v" class="guide-line guide-line-v"></div>
+    <div id="guide-line-h" class="guide-line guide-line-h"></div>
+  </div>
+
+  <div id="layout-edit-bar" class="layout-edit-bar glass-panel" role="region" aria-label="Edit widget layout" hidden>
+    <span class="layout-edit-label">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Drag widgets to arrange</span>
+    </span>
+    <div class="layout-edit-actions">
+      <button id="layout-reset-btn" class="glass-action-btn compact" type="button">Reset</button>
+      <button id="layout-done-btn" class="glass-action-btn compact primary" type="button">Done</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Top HUD: Independent Modular Liquid Capsules -->
+    <header class="hud-top">
+      <div class="hud-top-left">
+        <div id="widget-bookmarks" class="hud-pill glass-pill" data-liquid data-widget-id="bookmarks" data-widget-label="Bookmarks">
+          <button id="bookmarks-toggle-btn" class="capsule-btn" type="button" aria-expanded="false" aria-controls="bookmarks-hub" title="Bookmarks Hub">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+            </svg>
+            <span>Bookmarks</span>
+          </button>
+        </div>
+
+        <div id="weather-widget" class="weather-widget hud-pill glass-pill" data-liquid data-widget-id="weather" data-widget-label="Weather" role="region" aria-label="Current weather">
+          <button id="weather-trigger-btn" class="capsule-btn weather-trigger" type="button" aria-expanded="false" aria-controls="weather-popover" title="Click for forecast &amp; city">
+            <span id="weather-icon" class="weather-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+            </span>
+            <span id="weather-temp" class="weather-temp">--°</span>
+            <span id="weather-cond" class="weather-cond">Loading</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div id="widget-notes" class="hud-pill glass-pill" data-liquid data-widget-id="notes" data-widget-label="Notes">
+          <button id="scratchpad-toggle-btn" class="capsule-btn" type="button" aria-expanded="false" aria-controls="scratchpad-drawer" title="Tasks &amp; Scratchpad">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>Notes</span>
+            <span id="todo-count-badge" class="pill-badge" hidden>0</span>
+          </button>
+        </div>
+
+        <div id="widget-controls" class="hud-capsule glass-pill" data-liquid data-widget-id="controls" data-widget-label="Controls" role="toolbar" aria-label="Workspace controls">
+          <button id="layout-edit-btn" class="capsule-btn icon-only" type="button" aria-pressed="false" title="Arrange Widgets (Alt+L)" aria-label="Arrange widget layout">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </button>
+
+          <span class="pill-divider" aria-hidden="true"></span>
+
+          <button id="wallpaper-next-btn" class="capsule-btn icon-only" type="button" title="Next wallpaper" aria-label="Next wallpaper">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+
+          <button id="wallpaper-pin-btn" class="capsule-btn icon-only" type="button" aria-pressed="false" title="Pin current wallpaper" aria-label="Pin current wallpaper">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="17" x2="12" y2="22"/>
+              <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
+            </svg>
+          </button>
+
+          <span class="pill-divider" aria-hidden="true"></span>
+
+          <button id="zen-toggle-btn" class="capsule-btn icon-only" type="button" title="Zen Mode (Alt+Z)" aria-label="Enter Zen Mode">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+
+          <button id="settings-toggle-btn" class="capsule-btn icon-only" type="button" aria-expanded="false" aria-controls="settings-drawer" title="Settings" aria-label="Open Settings">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Hero: Editorial Clock, Minimal Date, Borderless Search -->
+    <main class="hero-stage">
+      <div class="hero-slot">
+        <section id="widget-clock" class="hero-clock-block" data-widget-id="clock" data-widget-label="Clock" aria-label="Time and greeting">
+        <div class="greeting-row">
+          <span id="greeting-prefix" class="greeting-prefix">Good evening,</span>
+          <button id="greeting-name-btn" class="greeting-name-btn" type="button" title="Click to edit your name">
+            <span id="greeting-name-text">Traveler</span>
+            <svg class="greeting-edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </button>
+          <input id="greeting-name-input" class="greeting-name-input" type="text" maxlength="32" aria-label="Your name" hidden>
+        </div>
+
+        <div class="clock-row">
+          <time id="clock-display" class="clock-display">00:00</time>
+          <span id="clock-ampm" class="clock-ampm" hidden>PM</span>
+        </div>
+
+        <div class="date-row">
+          <span id="date-display" class="date-display">Sunday, December 13, 2026</span>
+        </div>
+        </section>
+      </div>
+
+      <!-- Borderless Single-Layer Search Pill -->
+      <div class="hero-slot">
+        <section id="search-section" class="search-section" data-widget-id="search" data-widget-label="Search Bar" aria-label="Web search">
+        <form id="search-form" class="search-pill glass-surface" data-liquid autocomplete="off">
+          <div class="engine-selector">
+            <button id="engine-btn" class="engine-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Switch search engine (!g, !d, !y, !gh, !p, !b)">
+              <span id="engine-icon" class="engine-icon" aria-hidden="true"></span>
+              <span id="engine-label" class="engine-label">Google</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <span class="search-divider" aria-hidden="true"></span>
+          </div>
+
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="Search the web or press /"
+            aria-label="Search query"
+          >
+
+          <button id="search-clear-btn" class="icon-btn search-clear-btn" type="button" aria-label="Clear search" title="Clear query" hidden>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+
+          <kbd id="search-shortcut-hint" class="search-shortcut-hint" aria-hidden="true">/</kbd>
+
+          <button class="search-submit-btn" type="submit" aria-label="Search" title="Enter to search, Ctrl+Enter for new tab">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+        </form>
+        <ul id="engine-menu" class="engine-menu glass-panel" role="listbox" aria-label="Search engines" hidden></ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom HUD -->
+    <footer class="hud-bottom">
+      <!-- Bottom-Left: Minimal Pomodoro Pill -->
+      <div class="hud-bottom-left">
+        <div id="pomodoro-widget" class="pomodoro-pill glass-pill" data-liquid data-widget-id="pomodoro" data-widget-label="Pomodoro" role="region" aria-label="Pomodoro focus timer">
+          <button id="pomo-mode-btn" class="pomo-mode-btn" type="button" title="Switch Focus / Break">
+            <span class="pomo-dot" aria-hidden="true"></span>
+            <svg id="pomo-mode-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13" r="8"/>
+              <path d="M12 9v4l2 2"/>
+              <path d="M5 3 2 6"/>
+              <path d="m22 6-3-3"/>
+            </svg>
+            <span id="pomo-mode-label">Focus</span>
+          </button>
+          <span id="pomo-time" class="pomo-time">25:00</span>
+          <div class="pomo-actions">
+            <button id="pomo-toggle-btn" class="icon-btn" type="button" aria-label="Start Pomodoro" title="Start / Pause">
+              <svg id="pomo-play-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <svg id="pomo-pause-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <rect x="6" y="4" width="4" height="16"/>
+                <rect x="14" y="4" width="4" height="16"/>
+              </svg>
+            </button>
+            <button id="pomo-reset-btn" class="icon-btn" type="button" aria-label="Reset Pomodoro" title="Reset timer">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Center: Frameless Liquid Dock -->
+      <nav id="quick-dock-wrap" class="hud-bottom-center" data-widget-id="dock" data-widget-label="Quick Dock" aria-label="Quick dock">
+        <div id="quick-dock" class="quick-dock glass-surface" data-liquid>
+          <ul id="dock-list" class="dock-list"></ul>
+          <button id="dock-add-btn" class="dock-add-btn" type="button" title="Add shortcut" aria-label="Add shortcut to dock">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Bottom-Right: Quiet Ghost Wallpaper Metadata -->
+      <div class="hud-bottom-right">
+        <a id="wallpaper-meta-link" class="wallpaper-meta" data-widget-id="wallpaper-meta" data-widget-label="Wallpaper Info" href="https://wallhaven.cc" target="_blank" rel="noopener noreferrer" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span id="wallpaper-meta-text">Wallpaper</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Shared Drawer/Modal Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Floating Spotlight Bookmarks Hub -->
+  <section id="bookmarks-hub" class="bookmarks-hub glass-panel" role="dialog" aria-modal="true" aria-label="Bookmarks Hub" hidden>
+    <header class="bm-hub-header">
+      <div class="drawer-title-group bm-brand-head">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+        </svg>
+        <h2>Bookmarks</h2>
+      </div>
+
+      <div class="bm-search-wrap bm-spotlight-search">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="bookmarks-search-input" class="glass-input" type="search" placeholder="Search bookmarks or press Enter to open..." aria-label="Search bookmarks">
+        <button id="bm-search-clear-btn" class="icon-btn bm-search-clear" type="button" aria-label="Clear filter" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="bm-hub-controls">
+        <div class="bm-sort-wrap">
+          <select id="bm-sort-select" class="glass-select bm-sort-select" aria-label="Sort bookmarks" title="Sort bookmarks">
+            <option value="order">Default</option>
+            <option value="alpha">A – Z</option>
+            <option value="domain">By Site</option>
+          </select>
+        </div>
+
+        <div class="segmented-tabs" role="group" aria-label="Bookmark view mode">
+          <button id="bm-view-grid-btn" class="segmented-tab icon-only is-active" type="button" title="Tile grid view" aria-label="Grid view" aria-pressed="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </button>
+          <button id="bm-view-list-btn" class="segmented-tab icon-only" type="button" title="Compact list view" aria-label="List view" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"/>
+              <line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/>
+              <circle cx="4" cy="6" r="1"/>
+              <circle cx="4" cy="12" r="1"/>
+              <circle cx="4" cy="18" r="1"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="icon-btn drawer-close-btn" data-close-drawer="bookmarks-hub" type="button" aria-label="Close Bookmarks Hub">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontal Filter & Folder Pill Bar -->
+    <div class="bm-filter-bar" aria-label="Bookmark folders">
+      <div class="bm-filter-scroll">
+        <button id="bm-all-btn" class="bm-nav-pill is-active" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+          <span class="bm-folder-label">All</span>
+          <span id="bm-all-count" class="bm-folder-count">0</span>
+        </button>
+        <button id="bm-pinned-btn" class="bm-nav-pill" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="17" x2="12" y2="22"/>
+            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/>
+          </svg>
+          <span class="bm-folder-label">Quick Dock</span>
+          <span id="bm-pinned-count" class="bm-folder-count">0</span>
+        </button>
+
+        <span class="bm-filter-divider" aria-hidden="true"></span>
+        <div id="bookmarks-folder-tree" class="bm-folder-strip"></div>
+      </div>
+
+      <button id="bm-new-folder-btn" class="bm-nav-pill bm-new-folder-pill" type="button" title="New folder" aria-label="New folder">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Folder</span>
+      </button>
+    </div>
+
+    <div class="bm-hub-body">
+      <section class="bm-main">
+        <div class="bm-main-bar">
+          <div class="bm-breadcrumb-group">
+            <span id="bm-breadcrumb" class="bm-breadcrumb">All Bookmarks</span>
+            <span id="bm-count-label" class="bm-count-pill">0 items</span>
+          </div>
+
+          <div class="bm-main-actions">
+            <button id="bm-open-all-btn" class="glass-action-btn compact" type="button" title="Open links in new tabs">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <polyline points="15 3 21 3 21 9"/>
+                <line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+              <span>Open All</span>
+            </button>
+            <button id="bm-add-bookmark-btn" class="glass-action-btn compact primary" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Add Bookmark</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bm-items-scroll">
+          <div id="bm-subfolders-strip" class="bm-subfolders-strip" hidden></div>
+          <div id="bookmarks-items-container" class="bm-items-grid"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Right Slide-Over: Scratchpad & To-Do Drawer -->
+  <aside id="scratchpad-drawer" class="drawer drawer-right glass-panel" role="dialog" aria-modal="true" aria-label="Tasks and Scratchpad" hidden>
+    <div class="drawer-header">
+      <div class="segmented-tabs" role="tablist" aria-label="Scratchpad sections">
+        <button id="tab-tasks-btn" class="segmented-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-tasks">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tasks</span>
+        </button>
+        <button id="tab-notes-btn" class="segmented-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-notes">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Scratchpad</span>
+        </button>
+      </div>
+      <button class="icon-btn drawer-close-btn" data-close-drawer="scratchpad-drawer" type="button" aria-label="Close Scratchpad">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="panel-tasks" class="drawer-scroll-body scratchpad-panel" role="tabpanel" aria-labelledby="tab-tasks-btn">
+      <form id="todo-add-form" class="todo-add-form">
+        <input id="todo-input" class="glass-input" type="text" maxlength="160" placeholder="Add a quick task..." aria-label="New task">
+        <button class="glass-action-btn primary" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Add</span>
+        </button>
+      </form>
+      <div class="todo-toolbar">
+        <span id="todo-summary-text" class="muted-label">0 remaining</span>
+        <button id="todo-clear-done-btn" class="text-btn" type="button">Clear completed</button>
+      </div>
+      <ul id="todo-list" class="todo-list"></ul>
+    </div>
+
+    <div id="panel-notes" class="drawer-scroll-body scratchpad-panel" role="tabpanel" aria-labelledby="tab-notes-btn" hidden>
+      <div class="notes-status-row">
+        <span class="muted-label">Synced to Chrome Storage</span>
+        <span id="notes-save-status" class="save-status">Saved</span>
+      </div>
+      <textarea id="notes-textarea" class="notes-textarea glass-input" placeholder="Jot down quick thoughts, links, or snippets..."></textarea>
+    </div>
+  </aside>
+
+  <!-- Right Slide-Over: User-Friendly Settings Hub -->
+  <aside id="settings-drawer" class="drawer drawer-right glass-panel settings-drawer" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <h2>Settings</h2>
+      </div>
+      <button class="icon-btn drawer-close-btn" data-close-drawer="settings-drawer" type="button" aria-label="Close Settings">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="settings-nav" aria-label="Settings sections">
+      <button class="settings-nav-btn is-active" type="button" data-settings-nav="all" aria-pressed="true">All</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="look" aria-pressed="false">Look</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="clock" aria-pressed="false">Clock</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="wallpaper" aria-pressed="false">Art</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="widgets" aria-pressed="false">Layout</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="weather" aria-pressed="false">Weather</button>
+      <button class="settings-nav-btn" type="button" data-settings-nav="data" aria-pressed="false">Backup</button>
+    </nav>
+
+    <div id="settings-scroll-body" class="drawer-scroll-body settings-sections">
+      <!-- Glass & Look -->
+      <section class="settings-card" data-settings-cat="look">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <span>Look &amp; Glass</span>
+          </h3>
+          <span class="settings-hint">Quick presets or fine tune</span>
+        </div>
+
+        <div class="preset-grid-3" role="group" aria-label="Glass atmosphere presets">
+          <button class="preset-card" type="button" data-glass-preset="clear">
+            <span class="preset-title">Clear</span>
+            <span class="preset-sub">Light glass</span>
+          </button>
+          <button class="preset-card" type="button" data-glass-preset="frosted">
+            <span class="preset-title">Frosted</span>
+            <span class="preset-sub">Balanced</span>
+          </button>
+          <button class="preset-card" type="button" data-glass-preset="cinema">
+            <span class="preset-title">Cinema</span>
+            <span class="preset-sub">Deep contrast</span>
+          </button>
+        </div>
+
+        <div class="sliders-grid">
+          <label class="range-field">
+            <div class="field-top">
+              <span>Glass Blur</span>
+              <output id="val-glass-blur">18px</output>
+            </div>
+            <input id="set-glass-blur" type="range" min="0" max="36" step="1">
+          </label>
+          <label class="range-field">
+            <div class="field-top">
+              <span>Glass Tint</span>
+              <output id="val-glass-opacity">35%</output>
+            </div>
+            <input id="set-glass-opacity" type="range" min="10" max="75" step="1">
+          </label>
+          <label class="range-field">
+            <div class="field-top">
+              <span>Bg Dimness</span>
+              <output id="val-wallpaper-dim">22%</output>
+            </div>
+            <input id="set-wallpaper-dim" type="range" min="0" max="80" step="1">
+          </label>
+          <label class="range-field">
+            <div class="field-top">
+              <span>Bg Blur</span>
+              <output id="val-wallpaper-blur">0px</output>
+            </div>
+            <input id="set-wallpaper-blur" type="range" min="0" max="20" step="1">
+          </label>
+        </div>
+
+        <label class="toggle-tile">
+          <span>Refractive Liquid Lens</span>
+          <input id="set-liquid-refraction" class="switch" type="checkbox">
+        </label>
+      </section>
+
+      <!-- Clock & Greeting -->
+      <section class="settings-card" data-settings-cat="clock">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Clock &amp; Greeting</span>
+          </h3>
+        </div>
+
+        <div class="clock-style-grid" role="group" aria-label="Clock style previews">
+          <button class="clock-preview-card" type="button" data-clock-preset="editorial">
+            <span class="cp-sample cp-editorial">12:00</span>
+            <span class="cp-label">Light</span>
+          </button>
+          <button class="clock-preview-card" type="button" data-clock-preset="modern">
+            <span class="cp-sample cp-modern">12:00</span>
+            <span class="cp-label">Bold</span>
+          </button>
+          <button class="clock-preview-card" type="button" data-clock-preset="serif">
+            <span class="cp-sample cp-serif">12:00</span>
+            <span class="cp-label">Serif</span>
+          </button>
+          <button class="clock-preview-card" type="button" data-clock-preset="mono">
+            <span class="cp-sample cp-mono">12:00</span>
+            <span class="cp-label">Mono</span>
+          </button>
+        </div>
+
+        <label class="text-field">
+          <span>Display Name</span>
+          <input id="set-user-name" class="glass-input" type="text" maxlength="32" placeholder="Traveler">
+        </label>
+
+        <div class="toggle-grid">
+          <label class="toggle-tile">
+            <span>24-Hour</span>
+            <input id="set-clock-24h" class="switch" type="checkbox">
+          </label>
+          <label class="toggle-tile">
+            <span>Seconds</span>
+            <input id="set-show-seconds" class="switch" type="checkbox">
+          </label>
+        </div>
+      </section>
+
+      <!-- Wallpaper Engine -->
+      <section class="settings-card" data-settings-cat="wallpaper">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Anime Wallpaper</span>
+          </h3>
+        </div>
+
+        <div class="tag-input-row">
+          <label class="text-field">
+            <span>Wallhaven Tags</span>
+            <input id="set-wallpaper-tags" class="glass-input" type="text" placeholder="e.g. scenery, cyberpunk, ghibli">
+          </label>
+          <button id="apply-tags-btn" class="glass-action-btn" type="button">Apply</button>
+        </div>
+
+        <div class="chip-row" aria-label="Popular anime tags">
+          <button class="quick-chip" type="button" data-tag-chip="">Toplist</button>
+          <button class="quick-chip" type="button" data-tag-chip="scenery">Scenery</button>
+          <button class="quick-chip" type="button" data-tag-chip="cyberpunk">Cyberpunk</button>
+          <button class="quick-chip" type="button" data-tag-chip="studio ghibli">Ghibli</button>
+          <button class="quick-chip" type="button" data-tag-chip="night sky">Night Sky</button>
+          <button class="quick-chip" type="button" data-tag-chip="minimal">Minimal</button>
+        </div>
+
+        <div class="fields-grid-2 fields-align-end">
+          <label class="select-field">
+            <span>Rotate Wallpaper</span>
+            <select id="set-rotation-cadence" class="glass-select">
+              <option value="newtab">Every New Tab</option>
+              <option value="hourly">Hourly</option>
+              <option value="daily">Daily</option>
+              <option value="manual">Manual Only</option>
+            </select>
+          </label>
+          <label class="toggle-tile">
+            <span>Pin Current</span>
+            <input id="set-wallpaper-pinned" class="switch" type="checkbox">
+          </label>
+        </div>
+
+        <div class="button-grid">
+          <button id="settings-next-wp-btn" class="glass-action-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Next Art</span>
+          </button>
+          <label class="glass-action-btn file-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Upload Image</span>
+            <input id="upload-wallpaper-input" type="file" accept="image/*" hidden>
+          </label>
+        </div>
+        <button id="reset-custom-wp-btn" class="text-btn subtle-action" type="button" hidden>Switch back to Wallhaven stream</button>
+      </section>
+
+      <!-- Widgets & Layout -->
+      <section class="settings-card" data-settings-cat="widgets">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Widgets &amp; Layout</span>
+          </h3>
+          <span class="settings-hint">Alt+L to arrange</span>
+        </div>
+
+        <div class="button-grid">
+          <button id="settings-edit-layout-btn" class="glass-action-btn primary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Arrange &amp; Resize</span>
+          </button>
+          <button id="settings-reset-layout-btn" class="glass-action-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset Layout</span>
+          </button>
+        </div>
+
+        <div class="toggle-grid">
+          <label class="toggle-tile">
+            <span>Search Bar</span>
+            <input id="set-show-search" class="switch" type="checkbox">
+          </label>
+          <label class="toggle-tile">
+            <span>Quick Dock</span>
+            <input id="set-show-dock" class="switch" type="checkbox">
+          </label>
+          <label class="toggle-tile">
+            <span>Weather</span>
+            <input id="set-show-weather" class="switch" type="checkbox">
+          </label>
+          <label class="toggle-tile">
+            <span>Pomodoro</span>
+            <input id="set-show-pomodoro" class="switch" type="checkbox">
+          </label>
+          <label class="toggle-tile toggle-tile-span">
+            <span>Scratchpad &amp; Tasks</span>
+            <input id="set-show-scratchpad" class="switch" type="checkbox">
+          </label>
+        </div>
+      </section>
+
+      <!-- Weather Location -->
+      <section class="settings-card" data-settings-cat="weather">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 0 1 0 9Z"/>
+            </svg>
+            <span>Weather Location</span>
+          </h3>
+          <span id="set-weather-status" class="muted-label">Location: Auto GPS</span>
+        </div>
+
+        <div class="fields-grid-weather">
+          <label class="select-field">
+            <span>Unit</span>
+            <select id="set-temp-unit" class="glass-select">
+              <option value="celsius">Celsius (°C)</option>
+              <option value="fahrenheit">Fahrenheit (°F)</option>
+            </select>
+          </label>
+          <div class="tag-input-row">
+            <label class="text-field">
+              <span>City Name</span>
+              <input id="set-weather-city" class="glass-input" type="search" maxlength="80" placeholder="Tokyo, London, Mumbai">
+            </label>
+            <button id="search-city-btn" class="glass-action-btn" type="button">Find</button>
+          </div>
+        </div>
+        <ul id="settings-city-results" class="city-results-list" hidden></ul>
+        <div class="city-status-row">
+          <button id="clear-city-btn" class="text-btn" type="button" hidden>Use Auto GPS</button>
+          <button id="refresh-weather-btn" class="glass-action-btn compact" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Refresh Weather</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Shortcuts & Backup -->
+      <section class="settings-card" data-settings-cat="data">
+        <div class="settings-card-head">
+          <h3 class="settings-group-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            <span>Shortcuts &amp; Backup</span>
+          </h3>
+        </div>
+
+        <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+          <span class="shortcut-pill"><kbd>/</kbd> Search</span>
+          <span class="shortcut-pill"><kbd>Alt+B</kbd> Bookmarks</span>
+          <span class="shortcut-pill"><kbd>Alt+L</kbd> Arrange</span>
+          <span class="shortcut-pill"><kbd>Alt+Z</kbd> Zen</span>
+          <span class="shortcut-pill"><kbd>Esc</kbd> Close</span>
+        </div>
+
+        <div class="button-grid">
+          <button id="export-backup-btn" class="glass-action-btn" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <label class="glass-action-btn file-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Import JSON</span>
+            <input id="import-backup-input" type="file" accept="application/json,.json" hidden>
+          </label>
+        </div>
+        <button id="reset-defaults-btn" class="danger-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset All Settings</span>
+        </button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Modal: Add / Edit Quick Dock Shortcut -->
+  <div id="dock-modal" class="modal-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="dock-modal-title" hidden>
+    <div class="modal-header">
+      <h2 id="dock-modal-title">Add Shortcut</h2>
+      <button id="dock-modal-close" class="icon-btn" type="button" aria-label="Close modal">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <form id="dock-modal-form" class="modal-form">
+      <label class="text-field">
+        <span>Name</span>
+        <input id="dock-field-title" class="glass-input" type="text" maxlength="24" required placeholder="e.g. GitHub">
+      </label>
+      <label class="text-field">
+        <span>URL</span>
+        <input id="dock-field-url" class="glass-input" type="text" required placeholder="https://github.com">
+      </label>
+      <div class="modal-actions">
+        <button id="dock-modal-delete" class="danger-btn" type="button" hidden>Delete</button>
+        <div class="modal-actions-right">
+          <button id="dock-modal-cancel" class="text-btn" type="button">Cancel</button>
+          <button class="glass-action-btn primary" type="submit">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Sub-Modal: Add / Edit Chrome Bookmark or Folder -->
+  <div id="bookmark-crud-modal" class="modal-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="bm-crud-title" hidden>
+    <div class="modal-header">
+      <h2 id="bm-crud-title">Add Bookmark</h2>
+      <button id="bm-crud-close" class="icon-btn" type="button" aria-label="Close modal">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <form id="bm-crud-form" class="modal-form">
+      <label class="text-field">
+        <span>Title</span>
+        <input id="bm-crud-name" class="glass-input" type="text" maxlength="100" required placeholder="Bookmark or folder name">
+      </label>
+      <label id="bm-crud-url-wrap" class="text-field">
+        <span>URL</span>
+        <input id="bm-crud-url" class="glass-input" type="text" placeholder="https://example.com">
+      </label>
+      <label id="bm-crud-parent-wrap" class="select-field">
+        <span>Folder</span>
+        <select id="bm-crud-parent" class="glass-select"></select>
+      </label>
+      <label id="bm-crud-pin-wrap" class="toggle-tile">
+        <span>Pin to Quick Dock</span>
+        <input id="bm-crud-pin" class="switch" type="checkbox">
+      </label>
+      <div class="modal-actions">
+        <div class="modal-actions-right">
+          <button id="bm-crud-cancel" class="text-btn" type="button">Cancel</button>
+          <button class="glass-action-btn primary" type="submit">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Anchored Weather Forecast Popover -->
+  <section id="weather-popover" class="weather-popover glass-panel" role="dialog" aria-label="Weather Forecast" hidden>
+    <div class="wp-header">
+      <div class="wp-loc-group">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span id="wp-location-label" class="wp-location-title">Auto GPS</span>
+      </div>
+      <div class="wp-header-actions">
+        <button id="wp-unit-toggle" class="wp-unit-btn" type="button" title="Toggle Celsius / Fahrenheit">°C</button>
+        <button id="wp-refresh-btn" class="icon-btn" type="button" aria-label="Refresh weather" title="Refresh weather">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+        <button id="wp-close-btn" class="icon-btn" type="button" aria-label="Close forecast">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="wp-hero-row">
+      <div class="wp-temp-wrap">
+        <span id="wp-hero-icon" class="wp-big-icon" aria-hidden="true"></span>
+        <span id="wp-hero-temp" class="wp-big-temp">--°</span>
+      </div>
+      <div class="wp-cond-col">
+        <div id="wp-hero-cond" class="wp-cond-main">--</div>
+        <div id="wp-hero-range" class="wp-cond-sub">H --° · L --°</div>
+      </div>
+    </div>
+
+    <div class="wp-metrics-row">
+      <div class="wp-metric-card">
+        <span class="wp-metric-label">Feels Like</span>
+        <span id="wp-feels-like" class="wp-metric-val">--°</span>
+      </div>
+      <div class="wp-metric-card">
+        <span class="wp-metric-label">Humidity</span>
+        <span id="wp-humidity" class="wp-metric-val">--%</span>
+      </div>
+      <div class="wp-metric-card">
+        <span class="wp-metric-label">Wind</span>
+        <span id="wp-wind" class="wp-metric-val">--</span>
+      </div>
+    </div>
+
+    <div id="wp-forecast-list" class="wp-forecast-grid"></div>
+
+    <div class="wp-city-tools">
+      <form id="popover-city-form" class="wp-city-form">
+        <input id="popover-city-input" class="glass-input" type="search" maxlength="80" placeholder="Change city (e.g. Tokyo, London)">
+        <button class="glass-action-btn compact primary" type="submit">Find</button>
+      </form>
+      <ul id="popover-city-results" class="city-results-list" hidden></ul>
+      <div class="wp-gps-row">
+        <span id="wp-gps-status" class="muted-label">Source: Auto GPS</span>
+        <button id="wp-use-gps-btn" class="text-btn" type="button">Use Auto GPS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

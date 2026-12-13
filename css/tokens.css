@@ -1,0 +1,55 @@
+:root {
+  /* Core Glassmorphism Tokens (Live-updated via JS & boot.js) */
+  --glass-bg: rgba(15, 20, 30, 0.35);
+  --glass-bg-elevated: rgba(14, 19, 30, 0.64);
+  --glass-bg-hover: rgba(255, 255, 255, 0.13);
+  --glass-blur: 18px;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-strong: rgba(255, 255, 255, 0.32);
+  --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.32);
+  --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+
+  /* Liquid Glass Optical Layers */
+  --liquid-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.13) 36%,
+    rgba(255, 255, 255, 0.04) 62%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  --liquid-caustic: inset 0 -1px 1px rgba(var(--accent-rgb), 0.2);
+  --liquid-sheen-alpha: 0.18;
+  --liquid-backdrop: blur(var(--glass-blur)) saturate(195%) contrast(1.05) brightness(1.04);
+
+  /* Dynamic Dominant Palette Accent */
+  --accent-color: #7cc4ff;
+  --accent-rgb: 124, 196, 255;
+
+  /* Wallpaper Filters & Fallback */
+  --wallpaper-dim: 0.22;
+  --wallpaper-blur: 0px;
+  --wallpaper-scale: 1;
+  --boot-preview: none;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+  --font-serif: "New York", "Sitka Display", "Cambria", "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* Text Hierarchy */
+  --text-primary: rgba(248, 250, 255, 0.96);
+  --text-secondary: rgba(226, 232, 244, 0.74);
+  --text-muted: rgba(203, 213, 225, 0.54);
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --dur-slow: 640ms;
+
+  /* Radii */
+  --radius-pill: 9999px;
+  --radius-lg: 24px;
+  --radius-md: 15px;
+  --radius-sm: 10px;
+}

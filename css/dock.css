@@ -1,0 +1,248 @@
+.quick-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10px * var(--widget-scale, 1));
+  padding: calc(8px * var(--widget-scale, 1)) calc(12px * var(--widget-scale, 1));
+  border-radius: calc(24px * var(--widget-scale, 1));
+  max-width: min(780px, 94vw);
+  overflow: visible;
+}
+
+.dock-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(10px * var(--widget-scale, 1));
+}
+
+.dock-item {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --dock-scale: 1;
+  --dock-lift: 0px;
+}
+
+.dock-item.is-dragging {
+  opacity: 0.42;
+  transform: scale(0.9);
+}
+
+.dock-item.is-drop-target .dock-link {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.4);
+}
+
+.dock-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(44px * var(--widget-scale, 1));
+  height: calc(44px * var(--widget-scale, 1));
+  border-radius: calc(15px * var(--widget-scale, 1));
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.2);
+  transform-origin: center bottom;
+  transform: translateY(var(--dock-lift)) scale(var(--dock-scale));
+  will-change: transform;
+  transition:
+    transform 140ms var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-spring);
+}
+
+.dock-item:hover .dock-link {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    0 14px 26px rgba(0, 0, 0, 0.34),
+    0 0 16px rgba(var(--accent-rgb), 0.2);
+}
+
+.dock-link:active {
+  transform: translateY(-2px) scale(0.96);
+}
+
+/* Specular Floor Indicator Dot */
+.dock-item::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-color);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.9);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.5);
+  transition:
+    opacity var(--dur-fast) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-spring);
+  pointer-events: none;
+}
+
+.dock-item:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.dock-favicon,
+.dock-brand-svg {
+  width: calc(24px * var(--widget-scale, 1));
+  height: calc(24px * var(--widget-scale, 1));
+  border-radius: calc(6px * var(--widget-scale, 1));
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.letter-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--widget-scale, 1));
+  height: calc(24px * var(--widget-scale, 1));
+  border-radius: calc(7px * var(--widget-scale, 1));
+  font-size: calc(12px * var(--widget-scale, 1));
+  font-weight: 700;
+  color: #ffffff;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Hover Edit Pill on Dock Item */
+.dock-edit-btn {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(15, 20, 30, 0.9);
+  color: var(--text-primary);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(var(--dock-lift)) scale(0.75);
+  transition:
+    opacity var(--dur-fast) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-spring);
+}
+
+.dock-item:hover .dock-edit-btn,
+.dock-item:focus-within .dock-edit-btn,
+.dock-edit-btn:focus-visible {
+  opacity: 1;
+  transform: translateY(var(--dock-lift)) scale(1);
+}
+
+.dock-edit-btn:hover {
+  background: var(--accent-color);
+  color: #0b0e14;
+}
+
+.dock-edit-btn svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Hover Tooltip */
+.dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 18px);
+  left: 50%;
+  z-index: 12;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(11, 15, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.45);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-spring),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+.dock-item:hover .dock-tooltip,
+.dock-item:focus-within .dock-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-widget-id="dock"][data-dock-edge="top"] .dock-tooltip {
+  bottom: auto;
+  top: calc(100% + 14px);
+  transform: translateX(-50%) translateY(-4px);
+}
+
+[data-widget-id="dock"][data-dock-edge="top"] .dock-item:hover .dock-tooltip,
+.dock-item:focus-within .dock-tooltip {
+  transform: translateX(-50%) translateY(0);
+}
+
+[data-widget-id="dock"][data-dock-edge="top"] .dock-link {
+  transform-origin: center top;
+  transform: translateY(calc(var(--dock-lift) * -0.6)) scale(var(--dock-scale));
+}
+
+.dock-add-btn {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(44px * var(--widget-scale, 1));
+  height: calc(44px * var(--widget-scale, 1));
+  border-radius: calc(15px * var(--widget-scale, 1));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-spring),
+    color var(--dur-fast) var(--ease-spring);
+}
+
+.dock-add-btn .icon {
+  width: calc(15px * var(--widget-scale, 1));
+  height: calc(15px * var(--widget-scale, 1));
+}
+
+.dock-add-btn:hover {
+  transform: translateY(-4px) scale(1.08);
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.48);
+  color: var(--text-primary);
+}
