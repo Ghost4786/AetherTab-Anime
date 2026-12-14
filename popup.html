@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherTab</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="popup-brand">
+        <img class="popup-logo" src="icons/icon48.png" alt="AetherTab" width="28" height="28">
+        <div>
+          <h1 class="popup-title">AetherTab</h1>
+          <span id="popup-version-label" class="popup-ver">v1.0.1</span>
+        </div>
+      </div>
+      <button id="popup-newtab-btn" class="popup-mini-btn" type="button" title="Open a New Tab">New Tab</button>
+    </header>
+
+    <section id="popup-update-card" class="popup-card">
+      <div class="popup-status-row">
+        <span id="popup-status-dot" class="status-dot" aria-hidden="true"></span>
+        <span id="popup-status-text" class="popup-status-text">Checking for updates...</span>
+        <button id="popup-check-btn" class="popup-text-btn" type="button">Check</button>
+      </div>
+
+      <div id="popup-update-actions" class="popup-update-actions" hidden>
+        <button id="popup-download-btn" class="popup-primary-btn" type="button">Download Update (.zip)</button>
+        <div class="popup-secondary-row">
+          <button id="popup-ext-btn" class="popup-secondary-btn" type="button">Open Extensions</button>
+          <button id="popup-releases-btn" class="popup-secondary-btn" type="button">Releases</button>
+        </div>
+        <p class="popup-steps">1. Download &amp; unzip over your AetherTab folder. 2. Open Extensions and click Reload.</p>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      <span id="popup-live-badge" class="popup-meta-chip">Wallpaper: Static</span>
+      <button id="popup-github-btn" class="popup-text-btn" type="button">GitHub</button>
+    </footer>
+  </main>
+
+  <script type="module" src="js/popup.js"></script>
+</body>
+</html>

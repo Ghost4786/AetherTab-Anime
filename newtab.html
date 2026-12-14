@@ -864,7 +864,7 @@
               <polyline points="17 21 17 13 7 13 7 21"/>
               <polyline points="7 3 7 8 15 8"/>
             </svg>
-            <span>Shortcuts &amp; Backup</span>
+            <span>Shortcuts, Updates &amp; Backup</span>
           </h3>
         </div>
 
@@ -874,6 +874,17 @@
           <span class="shortcut-pill"><kbd>Alt+L</kbd> Arrange</span>
           <span class="shortcut-pill"><kbd>Alt+Z</kbd> Zen</span>
           <span class="shortcut-pill"><kbd>Esc</kbd> Close</span>
+        </div>
+
+        <div id="settings-update-box" class="update-box">
+          <div class="update-box-row">
+            <span id="update-status-text" class="muted-label">v1.0.1 · Up to date</span>
+            <button id="check-updates-btn" class="text-btn" type="button">Check Updates</button>
+          </div>
+          <div id="settings-update-actions" class="button-grid" hidden>
+            <button id="settings-download-update-btn" class="glass-action-btn primary" type="button">Download ZIP</button>
+            <button id="settings-open-ext-btn" class="glass-action-btn" type="button">Open Extensions</button>
+          </div>
         </div>
 
         <div class="button-grid">
@@ -1040,6 +1051,15 @@
       </div>
     </div>
   </section>
+
+  <!-- Non-intrusive GitHub Update Notification Pill -->
+  <div id="update-banner-pill" class="update-banner-pill glass-pill" hidden role="status" aria-live="polite">
+    <span class="update-banner-dot" aria-hidden="true"></span>
+    <span id="update-banner-text" class="update-banner-text">Update available</span>
+    <button id="update-banner-download" class="update-banner-btn primary" type="button">Download ZIP</button>
+    <button id="update-banner-ext" class="update-banner-btn" type="button">Extensions</button>
+    <button id="update-banner-dismiss" class="update-banner-close" type="button" aria-label="Dismiss update notification">×</button>
+  </div>
 
   <!-- Toast Notification Region -->
   <div id="toast-region" class="toast-region" aria-live="polite"></div>

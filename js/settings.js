@@ -33,6 +33,15 @@ import {
   setLayoutEditMode,
   resetWidgetPositions
 } from './layout.js';
+import {
+  checkForExtensionUpdate,
+  dismissUpdateVersion,
+  getCachedUpdateState,
+  getDismissedUpdateVersion,
+  getExtensionsPageUrl,
+  getInstalledVersion,
+  openExtensionTab
+} from './updater.js';
 
 const OVERLAY_IDS = [
   'bookmarks-hub',
@@ -725,6 +734,45 @@ function bindSettingsControls(overlayController) {
   });
 
   // Export JSON Backup
+  dom.checkUpdatesBtn?.addEventListener('click', async () => {
+    dom.checkUpdatesBtn.disabled = true;
+    if (dom.updateStatusText) dom.updateStatusText.textContent = 'Checking GitHub...';
+    try {
+      const info = await checkForExtensionUpdate({ force: true });
+      await applyUpdateUI(info, { showBanner: info.hasUpdate });
+      showToast(
+        info.hasUpdate
+          ? `AetherTab v${info.remoteVersion} available`
+          : info.error
+            ? 'Could not reach GitHub right now'
+            : `You are on latest v${info.installedVersion}`
+      );
+    } finally {
+      dom.checkUpdatesBtn.disabled = false;
+    }
+  });
+
+  dom.settingsDownloadUpdateBtn?.addEventListener('click', () => {
+    if (latestUpdateInfo?.downloadUrl) {
+      openExtensionTab(latestUpdateInfo.downloadUrl);
+    }
+  });
+  dom.settingsOpenExtBtn?.addEventListener('click', () => openExtensionTab(getExtensionsPageUrl()));
+
+  dom.updateBannerDownload?.addEventListener('click', () => {
+    if (latestUpdateInfo?.downloadUrl) {
+      openExtensionTab(latestUpdateInfo.downloadUrl);
+      showToast('Unzip over your folder, then click Reload in Extensions', 4500);
+    }
+  });
+  dom.updateBannerExt?.addEventListener('click', () => openExtensionTab(getExtensionsPageUrl()));
+  dom.updateBannerDismiss?.addEventListener('click', async () => {
+    if (latestUpdateInfo?.remoteVersion) {
+      await dismissUpdateVersion(latestUpdateInfo.remoteVersion);
+    }
+    if (dom.updateBannerPill) dom.updateBannerPill.hidden = true;
+  });
+
   dom.exportBackupBtn?.addEventListener('click', () => {
     const { todos, notes } = getTodosAndNotes();
     const payload = {
@@ -865,6 +913,18 @@ export function initSettings(settings, onSettingsPatch, overlayController) {
   dom.clearCityBtn = document.getElementById('clear-city-btn');
   dom.refreshWeatherBtn = document.getElementById('refresh-weather-btn');
 
+  dom.checkUpdatesBtn = document.getElementById('check-updates-btn');
+  dom.settingsUpdateBox = document.getElementById('settings-update-box');
+  dom.updateStatusText = document.getElementById('update-status-text');
+  dom.settingsUpdateActions = document.getElementById('settings-update-actions');
+  dom.settingsDownloadUpdateBtn = document.getElementById('settings-download-update-btn');
+  dom.settingsOpenExtBtn = document.getElementById('settings-open-ext-btn');
+  dom.updateBannerPill = document.getElementById('update-banner-pill');
+  dom.updateBannerText = document.getElementById('update-banner-text');
+  dom.updateBannerDownload = document.getElementById('update-banner-download');
+  dom.updateBannerExt = document.getElementById('update-banner-ext');
+  dom.updateBannerDismiss = document.getElementById('update-banner-dismiss');
+
   dom.exportBackupBtn = document.getElementById('export-backup-btn');
   dom.importBackupInput = document.getElementById('import-backup-input');
   dom.resetDefaultsBtn = document.getElementById('reset-defaults-btn');
@@ -878,4 +938,48 @@ export function initSettings(settings, onSettingsPatch, overlayController) {
 
   populateSettingsForm(settings);
   bindSettingsControls(overlayController);
+  void initUpdateUI();
+}
+
+let latestUpdateInfo = null;
+
+async function applyUpdateUI(info, { showBanner = true } = {}) {
+  latestUpdateInfo = info;
+  if (dom.updateStatusText) {
+    dom.updateStatusText.textContent = info.hasUpdate
+      ? `v${info.installedVersion} · Update v${info.remoteVersion} available`
+      : info.error
+        ? `v${info.installedVersion} · Offline check skipped`
+        : `v${info.installedVersion} · Up to date`;
+  }
+  dom.settingsUpdateBox?.classList.toggle('has-update', Boolean(info.hasUpdate));
+  if (dom.settingsUpdateActions) {
+    dom.settingsUpdateActions.hidden = !info.hasUpdate;
+  }
+
+  if (!dom.updateBannerPill) return;
+  if (showBanner && info.hasUpdate) {
+    const dismissed = await getDismissedUpdateVersion();
+    if (dismissed !== info.remoteVersion) {
+      if (dom.updateBannerText) {
+        dom.updateBannerText.textContent = `AetherTab v${info.remoteVersion} ready`;
+      }
+      dom.updateBannerPill.hidden = false;
+      return;
+    }
+  }
+  dom.updateBannerPill.hidden = true;
+}
+
+async function initUpdateUI() {
+  if (dom.updateStatusText) {
+    dom.updateStatusText.textContent = `v${getInstalledVersion()} · Up to date`;
+  }
+  const cached = await getCachedUpdateState();
+  await applyUpdateUI(cached);
+
+  window.setTimeout(async () => {
+    const info = await checkForExtensionUpdate({ force: false });
+    await applyUpdateUI(info);
+  }, 1500);
 }
