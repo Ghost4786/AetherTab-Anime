@@ -14,12 +14,12 @@ const CHECK_TTL_MS = 6 * 3600 * 1000;
 export function getInstalledVersion() {
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-      return chrome.runtime.getManifest().version || '1.0.1';
+      return chrome.runtime.getManifest().version || '1.0.2';
     }
   } catch {
     // Fallback outside extension context
   }
-  return '1.0.1';
+  return '1.0.2';
 }
 
 export function compareVersions(remoteVer, localVer) {

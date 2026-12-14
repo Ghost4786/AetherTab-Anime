@@ -1,7 +1,7 @@
 // Crystal-sharp visually vetted 1080p / 2K / 4K avc1 H.264 anime & atmospheric video catalog
 // Every clip meets strict bitrate + edge-sharpness floors (zero <1.5 Mbps smears, zero soft blur upscales, zero solid cutouts).
 // Primary delivery via jsDelivr CDN (proper MIME video/mp4, no GitHub API rate limits).
-export const LIVE_CATALOG_VERSION = 3;
+export const LIVE_CATALOG_VERSION = 4;
 
 export const LIVE_CATALOG = Object.freeze([
   // --- Scenery, Landscapes & Atmospheric Anime ---
@@ -25,7 +25,6 @@ export const LIVE_CATALOG = Object.freeze([
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/art/Cozy room.mp4', title: 'Sunset Studio Loft', content: 'scenery', category: 'cozy', res: '2880x1620', tier: 1 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/art/Her room.mp4', title: 'Midnight Aquarium Study', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 1 },
   { repo: 'usman-369/wallpapers', path: 'animated/scenery/coffee-shop.1920x1080.mp4', title: 'Rainy Window Cafe', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 1 },
-  { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Anime art.mp4', title: 'Warm Desk Sketching', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 1 },
   { repo: 'usman-369/wallpapers', path: 'animated/misc/cozy-bedroom-at-night.1920x1080.mp4', title: 'Cozy Skyline Bedroom', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 1 },
   { repo: 'usman-369/wallpapers', path: 'animated/misc/space-bedroom.1920x1080.mp4', title: 'Orbital Loft View', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 2 },
   { repo: 'usman-369/wallpapers', path: 'animated/misc/galaxy-room.1920x1080.mp4', title: 'Galaxy Attic Study', content: 'scenery', category: 'cozy', res: '1920x1080', tier: 2 },
@@ -34,7 +33,6 @@ export const LIVE_CATALOG = Object.freeze([
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Cyberpunk rain firework.mp4', title: 'Cyberpunk Rain Firework', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Neon samuraihigh.mp4', title: 'Neon Megacity Overlook', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/landscape/Night city midnight ads.mp4', title: 'Shinjuku Midnight Neon', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
-  { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/art/Rainy day.mp4', title: 'Rainy Neon Crossing', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
   { repo: 'usman-369/wallpapers', path: 'animated/scenery/cyberpunk-city.1920x1080.mp4', title: 'Cyberpunk Neon Skyline', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Cyberpunk combat cyborg.mp4', title: 'Cyberpunk Eclipse Ronin', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 1 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Traveling companions cyberpunk city.mp4', title: 'Neon City Rooftop Trio', content: 'scenery', category: 'cyberpunk', res: '1920x1080', tier: 2 },

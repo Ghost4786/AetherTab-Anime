@@ -8,38 +8,67 @@
   <link rel="stylesheet" href="css/popup.css">
 </head>
 <body>
+  <div class="popup-backdrop" aria-hidden="true"></div>
+
   <main class="popup-shell">
     <header class="popup-header">
       <div class="popup-brand">
-        <img class="popup-logo" src="icons/icon48.png" alt="AetherTab" width="28" height="28">
-        <div>
+        <div class="popup-icon-frame">
+          <img class="popup-logo" src="icons/icon48.png" alt="AetherTab" width="22" height="22">
+        </div>
+        <div class="popup-title-wrap">
           <h1 class="popup-title">AetherTab</h1>
-          <span id="popup-version-label" class="popup-ver">v1.0.1</span>
+          <span id="popup-version-label" class="popup-ver">v1.0.2</span>
         </div>
       </div>
-      <button id="popup-newtab-btn" class="popup-mini-btn" type="button" title="Open a New Tab">New Tab</button>
+
+      <button id="popup-newtab-btn" class="glass-chip-btn" type="button" title="Open AetherTab">
+        <span>New Tab</span>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7"/>
+          <polyline points="8 7 17 7 17 16"/>
+        </svg>
+      </button>
     </header>
 
-    <section id="popup-update-card" class="popup-card">
+    <section id="popup-update-card" class="glass-card popup-card">
       <div class="popup-status-row">
         <span id="popup-status-dot" class="status-dot" aria-hidden="true"></span>
         <span id="popup-status-text" class="popup-status-text">Checking for updates...</span>
-        <button id="popup-check-btn" class="popup-text-btn" type="button">Check</button>
+        <button id="popup-check-btn" class="icon-pill-btn" type="button" aria-label="Check for updates" title="Check for updates">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
       </div>
 
       <div id="popup-update-actions" class="popup-update-actions" hidden>
-        <button id="popup-download-btn" class="popup-primary-btn" type="button">Download Update (.zip)</button>
+        <button id="popup-download-btn" class="glass-primary-btn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download Update (.zip)</span>
+        </button>
         <div class="popup-secondary-row">
-          <button id="popup-ext-btn" class="popup-secondary-btn" type="button">Open Extensions</button>
-          <button id="popup-releases-btn" class="popup-secondary-btn" type="button">Releases</button>
+          <button id="popup-ext-btn" class="glass-sub-btn" type="button">Extensions</button>
+          <button id="popup-releases-btn" class="glass-sub-btn" type="button">Changelog</button>
         </div>
-        <p class="popup-steps">1. Download &amp; unzip over your AetherTab folder. 2. Open Extensions and click Reload.</p>
+        <p class="popup-steps">Unzip over folder, then click Reload on Extensions.</p>
       </div>
     </section>
 
     <footer class="popup-footer">
-      <span id="popup-live-badge" class="popup-meta-chip">Wallpaper: Static</span>
-      <button id="popup-github-btn" class="popup-text-btn" type="button">GitHub</button>
+      <span id="popup-live-badge" class="mode-pill">Mode: Static art</span>
+      <div class="footer-links">
+        <button id="popup-footer-ext-btn" class="footer-link-btn" type="button">Extensions</button>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <button id="popup-github-btn" class="footer-link-btn" type="button">GitHub</button>
+      </div>
     </footer>
   </main>
 

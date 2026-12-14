@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AetherTab",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Dark glass New Tab extension with anime wallpapers, synced bookmarks, and movable widgets.",
   "icons": {
     "16": "icons/icon16.png",
