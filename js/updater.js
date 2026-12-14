@@ -9,17 +9,17 @@ export const UPDATE_RELEASES_URL =
 
 const UPDATE_CACHE_KEY = 'aether_update_cache_v1';
 const DISMISSED_VERSION_KEY = 'aether_update_dismissed_v1';
-const CHECK_TTL_MS = 6 * 3600 * 1000;
+const CHECK_TTL_MS = 15 * 60 * 1000;
 
 export function getInstalledVersion() {
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-      return chrome.runtime.getManifest().version || '1.0.2';
+      return chrome.runtime.getManifest().version || '1.0.3';
     }
   } catch {
     // Fallback outside extension context
   }
-  return '1.0.2';
+  return '1.0.3';
 }
 
 export function compareVersions(remoteVer, localVer) {
@@ -136,7 +136,8 @@ export async function checkForExtensionUpdate({ force = false } = {}) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 8000);
   try {
-    const resp = await fetch(UPDATE_MANIFEST_URL, {
+    const bust = force ? Date.now() : Math.floor(Date.now() / (5 * 60 * 1000));
+    const resp = await fetch(`${UPDATE_MANIFEST_URL}?t=${bust}`, {
       cache: 'no-store',
       signal: controller.signal
     });

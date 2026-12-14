@@ -115,7 +115,8 @@ async function initPopup() {
     window.close();
   });
 
-  void runCheck(false);
+  // Always check GitHub live whenever the user clicks the toolbar icon
+  void runCheck(true);
 }
 
 initPopup();
