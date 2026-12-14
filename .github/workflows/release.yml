@@ -1,0 +1,52 @@
+name: Build and Release Extension
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "manifest.json"
+      - "newtab.html"
+      - "popup.html"
+      - "assets/**"
+      - "css/**"
+      - "data/**"
+      - "icons/**"
+      - "js/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read manifest version
+        id: meta
+        run: |
+          VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('manifest.json','utf8')).version)")
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Package clean flat extension zip
+        run: |
+          rm -rf build_dist AetherTab-extension.zip
+          mkdir -p build_dist
+          cp manifest.json newtab.html popup.html LICENSE build_dist/
+          cp -r assets css data icons js build_dist/
+          cd build_dist
+          zip -r ../AetherTab-extension.zip .
+
+      - name: Publish or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" AetherTab-extension.zip --clobber
+          else
+            gh release create "$TAG" AetherTab-extension.zip --title "AetherTab $TAG" --generate-notes
+          fi

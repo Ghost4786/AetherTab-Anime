@@ -1,4 +1,5 @@
 import { hexToRgbTuple, loadSettings } from './storage.js';
+import { initLiveCatalog, syncRemoteCatalog } from './live-catalog.js';
 import {
   UPDATE_RELEASES_URL,
   checkForExtensionUpdate,
@@ -31,6 +32,8 @@ function applyPopupBootTheme() {
 applyPopupBootTheme();
 
 const versionLabel = document.getElementById('popup-version-label');
+const catalogText = document.getElementById('popup-catalog-text');
+const syncCatalogBtn = document.getElementById('popup-sync-catalog-btn');
 const updateCard = document.getElementById('popup-update-card');
 const statusText = document.getElementById('popup-status-text');
 const checkBtn = document.getElementById('popup-check-btn');
@@ -44,6 +47,16 @@ const liveBadge = document.getElementById('popup-live-badge');
 const githubBtn = document.getElementById('popup-github-btn');
 
 let latestState = null;
+
+function renderCatalogMeta(meta, flashStatus = '') {
+  if (!catalogText || !meta) return;
+  if (flashStatus) {
+    catalogText.textContent = flashStatus;
+    return;
+  }
+  const srcLabel = meta.source === 'ota' ? `OTA v${meta.catalogVersion}` : `Built-in v${meta.catalogVersion}`;
+  catalogText.textContent = `${meta.count} loops · ${srcLabel}`;
+}
 
 function renderUpdateState(info) {
   latestState = info;
@@ -65,7 +78,7 @@ function renderUpdateState(info) {
   }
 }
 
-async function runCheck(force = false) {
+async function runCodeCheck(force = false) {
   if (checkBtn) {
     checkBtn.disabled = true;
     checkBtn.classList.add('is-checking');
@@ -82,12 +95,41 @@ async function runCheck(force = false) {
   }
 }
 
+async function runCatalogSync(force = false) {
+  if (syncCatalogBtn) {
+    syncCatalogBtn.disabled = true;
+    syncCatalogBtn.classList.add('is-syncing');
+  }
+  if (force && catalogText) catalogText.textContent = 'Syncing catalog...';
+  try {
+    const res = await syncRemoteCatalog({ force });
+    if (force && !res.error) {
+      renderCatalogMeta(
+        res,
+        res.updated ? `Updated · ${res.count} loops (v${res.catalogVersion})` : `Latest · ${res.count} loops`
+      );
+    } else {
+      renderCatalogMeta(res);
+    }
+  } finally {
+    if (syncCatalogBtn) {
+      syncCatalogBtn.disabled = false;
+      syncCatalogBtn.classList.remove('is-syncing');
+    }
+  }
+}
+
 async function initPopup() {
   if (versionLabel) {
     versionLabel.textContent = `v${getInstalledVersion()}`;
   }
 
-  const [cached, settings] = await Promise.all([getCachedUpdateState(), loadSettings()]);
+  const [catalogMeta, cached, settings] = await Promise.all([
+    initLiveCatalog(),
+    getCachedUpdateState(),
+    loadSettings()
+  ]);
+  renderCatalogMeta(catalogMeta);
   renderUpdateState(cached);
 
   if (liveBadge) {
@@ -99,7 +141,8 @@ async function initPopup() {
     liveBadge.textContent = modeLabel;
   }
 
-  checkBtn?.addEventListener('click', () => void runCheck(true));
+  syncCatalogBtn?.addEventListener('click', () => void runCatalogSync(true));
+  checkBtn?.addEventListener('click', () => void runCodeCheck(true));
   downloadBtn?.addEventListener('click', () => {
     if (latestState?.downloadUrl) {
       openExtensionTab(latestState.downloadUrl);
@@ -115,8 +158,9 @@ async function initPopup() {
     window.close();
   });
 
-  // Always check GitHub live whenever the user clicks the toolbar icon
-  void runCheck(true);
+  // Always check GitHub live when toolbar popup opens
+  void runCodeCheck(true);
+  void runCatalogSync(false);
 }
 
 initPopup();

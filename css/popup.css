@@ -44,10 +44,10 @@ body {
 .popup-shell {
   position: relative;
   z-index: 1;
-  padding: 14px;
+  padding: 13px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 9px;
 }
 
 .icon {
@@ -122,6 +122,16 @@ body {
   transition: background-color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring);
 }
 
+.glass-chip-btn.compact {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.glass-chip-btn.is-syncing svg {
+  animation: aetherPopupSpin 700ms linear infinite;
+}
+
 .glass-chip-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.28);
@@ -160,6 +170,27 @@ body {
   background: #4ade80;
   box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
   flex-shrink: 0;
+}
+
+.status-dot.is-accent {
+  background: var(--accent-color);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.72);
+}
+
+.status-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.status-kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .glass-card.has-update .status-dot {

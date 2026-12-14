@@ -18,7 +18,7 @@
         </div>
         <div class="popup-title-wrap">
           <h1 class="popup-title">AetherTab</h1>
-          <span id="popup-version-label" class="popup-ver">v1.0.3</span>
+          <span id="popup-version-label" class="popup-ver">v1.0.4</span>
         </div>
       </div>
 
@@ -31,11 +31,33 @@
       </button>
     </header>
 
+    <!-- Over-The-Air Wallpaper Catalog Row -->
+    <section class="glass-card popup-ota-card">
+      <div class="popup-status-row">
+        <span id="popup-ota-dot" class="status-dot is-accent" aria-hidden="true"></span>
+        <div class="status-copy">
+          <span class="status-kicker">OTA Wallpapers</span>
+          <span id="popup-catalog-text" class="popup-status-text">99 loops · v4</span>
+        </div>
+        <button id="popup-sync-catalog-btn" class="glass-chip-btn compact" type="button" title="Sync latest anime wallpapers from GitHub">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>Sync</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- App Version & Update Card -->
     <section id="popup-update-card" class="glass-card popup-card">
       <div class="popup-status-row">
         <span id="popup-status-dot" class="status-dot" aria-hidden="true"></span>
-        <span id="popup-status-text" class="popup-status-text">Checking for updates...</span>
-        <button id="popup-check-btn" class="icon-pill-btn" type="button" aria-label="Check for updates" title="Check for updates">
+        <div class="status-copy">
+          <span class="status-kicker">Extension Build</span>
+          <span id="popup-status-text" class="popup-status-text">Checking GitHub...</span>
+        </div>
+        <button id="popup-check-btn" class="icon-pill-btn" type="button" aria-label="Check for code updates" title="Check for code updates">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
@@ -52,18 +74,18 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Download Update (.zip)</span>
+          <span>Download Clean ZIP</span>
         </button>
         <div class="popup-secondary-row">
           <button id="popup-ext-btn" class="glass-sub-btn" type="button">Extensions</button>
-          <button id="popup-releases-btn" class="glass-sub-btn" type="button">Changelog</button>
+          <button id="popup-releases-btn" class="glass-sub-btn" type="button">Releases</button>
         </div>
-        <p class="popup-steps">Unzip over folder, then click Reload on Extensions.</p>
+        <p class="popup-steps">Extract flat ZIP into folder, then click Reload on Extensions.</p>
       </div>
     </section>
 
     <footer class="popup-footer">
-      <span id="popup-live-badge" class="mode-pill">Mode: Static art</span>
+      <span id="popup-live-badge" class="mode-pill">Static art</span>
       <div class="footer-links">
         <button id="popup-footer-ext-btn" class="footer-link-btn" type="button">Extensions</button>
         <span class="dot-sep" aria-hidden="true">·</span>

@@ -3,7 +3,7 @@ import { localGet, localSet } from './storage.js';
 export const UPDATE_MANIFEST_URL =
   'https://raw.githubusercontent.com/Ghost4786/AetherTab-Anime/main/manifest.json';
 export const UPDATE_ZIP_URL =
-  'https://github.com/Ghost4786/AetherTab-Anime/archive/refs/heads/main.zip';
+  'https://github.com/Ghost4786/AetherTab-Anime/releases/latest/download/AetherTab-extension.zip';
 export const UPDATE_RELEASES_URL =
   'https://github.com/Ghost4786/AetherTab-Anime/releases';
 
@@ -14,12 +14,12 @@ const CHECK_TTL_MS = 15 * 60 * 1000;
 export function getInstalledVersion() {
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime?.getManifest) {
-      return chrome.runtime.getManifest().version || '1.0.3';
+      return chrome.runtime.getManifest().version || '1.0.4';
     }
   } catch {
     // Fallback outside extension context
   }
-  return '1.0.3';
+  return '1.0.4';
 }
 
 export function compareVersions(remoteVer, localVer) {

@@ -8,7 +8,9 @@ import {
   showToast
 } from './storage.js';
 import {
-  LIVE_CATALOG_VERSION,
+  getActiveCatalogVersion,
+  initLiveCatalog,
+  syncRemoteCatalog,
   selectNextLiveEntry,
   buildLiveMediaUrls,
   getCatalogSourceUrl,
@@ -956,7 +958,7 @@ async function downloadAndAnalyzeLiveVideo(
 
   const record = {
     id: slotId,
-    catalogVer: LIVE_CATALOG_VERSION,
+    catalogVer: getActiveCatalogVersion(),
     liveKey: getLiveEntryKey(entry),
     livePath: entry.path,
     liveContent: entry.content,
@@ -999,7 +1001,7 @@ async function popMatchingLivePrefetch(filterKey) {
       await deleteMedia(key);
       continue;
     }
-    if (rec.liveFilterKey !== filterKey || rec.catalogVer !== LIVE_CATALOG_VERSION) {
+    if (rec.liveFilterKey !== filterKey || rec.catalogVer !== getActiveCatalogVersion()) {
       await deleteMedia(key);
       continue;
     }
@@ -1342,8 +1344,26 @@ export async function applyWallpaperTags(newTags) {
     ...(wasVideo ? { liveEnabled: false } : {})
   });
   if (wasVideo) deactivateVideoStage();
+  await initLiveCatalog();
   updatePinUI();
   updateLiveUI();
+
+  chrome?.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes?.aether_ota_catalog_v1) return;
+    initLiveCatalog()
+      .then(() => {
+        updateLiveUI();
+        return clearAllPrefetches('live');
+      })
+      .catch(() => {});
+  });
+
+  window.setTimeout(async () => {
+    const res = await syncRemoteCatalog({ force: false });
+    if (res.updated) {
+      await clearAllPrefetches('live');
+    }
+  }, 2200);
   await clearAllPrefetches('static');
   await localSet(CACHE_KEY, null);
   await nextWallpaper({ force: true });
@@ -1369,8 +1389,26 @@ async function resetLiveStreamWithPatch(patch) {
   if (callEpoch !== state.activeEpoch) return;
   await clearAllPrefetches('live');
   if (callEpoch !== state.activeEpoch) return;
+  await initLiveCatalog();
   updatePinUI();
   updateLiveUI();
+
+  chrome?.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes?.aether_ota_catalog_v1) return;
+    initLiveCatalog()
+      .then(() => {
+        updateLiveUI();
+        return clearAllPrefetches('live');
+      })
+      .catch(() => {});
+  });
+
+  window.setTimeout(async () => {
+    const res = await syncRemoteCatalog({ force: false });
+    if (res.updated) {
+      await clearAllPrefetches('live');
+    }
+  }, 2200);
   await nextLiveWallpaper({ force: true });
 }
 
@@ -1477,7 +1515,7 @@ async function activateLiveVideoStage({ allowFetch = true, silent = false } = {}
     activeLive &&
     activeLive.blob &&
     activeLive.liveFilterKey === filterKey &&
-    activeLive.catalogVer === LIVE_CATALOG_VERSION
+    activeLive.catalogVer === getActiveCatalogVersion()
   ) {
     if (!isRotationDue(activeLive, state.settings)) {
       const ok = await renderVideoRecordToStage(activeLive);
@@ -1673,8 +1711,26 @@ export async function initWallpaper(settings, onSettingsPatch) {
   dom.liveBtn = document.getElementById('wallpaper-live-btn');
   dom.liveStatusHint = document.getElementById('live-status-hint');
 
+  await initLiveCatalog();
   updatePinUI();
   updateLiveUI();
+
+  chrome?.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes?.aether_ota_catalog_v1) return;
+    initLiveCatalog()
+      .then(() => {
+        updateLiveUI();
+        return clearAllPrefetches('live');
+      })
+      .catch(() => {});
+  });
+
+  window.setTimeout(async () => {
+    const res = await syncRemoteCatalog({ force: false });
+    if (res.updated) {
+      await clearAllPrefetches('live');
+    }
+  }, 2200);
 
   if (dom.liveBtn) {
     dom.liveBtn.addEventListener('click', () => {

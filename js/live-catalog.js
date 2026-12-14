@@ -1,9 +1,24 @@
+import { localGet, localSet } from './storage.js';
+
 // Crystal-sharp visually vetted 1080p / 2K / 4K avc1 H.264 anime & atmospheric video catalog
-// Every clip meets strict bitrate + edge-sharpness floors (zero <1.5 Mbps smears, zero soft blur upscales, zero solid cutouts).
-// Primary delivery via jsDelivr CDN (proper MIME video/mp4, no GitHub API rate limits).
+// Syncs OTA updates cleanly from data/catalog.json while retaining a bundled offline fallback.
 export const LIVE_CATALOG_VERSION = 4;
 
-export const LIVE_CATALOG = Object.freeze([
+const OTA_CATALOG_KEY = 'aether_ota_catalog_v1';
+const OTA_ATTEMPT_KEY = 'aether_ota_last_attempt_v1';
+const OTA_SYNC_TTL_MS = 12 * 3600 * 1000;
+const OTA_ERROR_RETRY_MS = 6 * 3600 * 1000;
+const OTA_CDN_URL =
+  'https://cdn.jsdelivr.net/gh/Ghost4786/AetherTab-Anime@main/data/catalog.json';
+const OTA_RAW_URL =
+  'https://raw.githubusercontent.com/Ghost4786/AetherTab-Anime/main/data/catalog.json';
+
+const VALID_CONTENTS = new Set(['scenery', 'male', 'female']);
+const REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const CATEGORY_PATTERN = /^[a-z0-9_-]{1,24}$/;
+const RES_PATTERN = /^\d{3,4}x\d{3,4}$/;
+
+export const BUILTIN_LIVE_CATALOG = Object.freeze([
   // --- Scenery, Landscapes & Atmospheric Anime ---
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/landscape/Sakura tree.mp4', title: 'Luminous Sakura Island', content: 'scenery', category: 'scenery', res: '1920x1080', tier: 1 },
   { repo: 'adiambassador/wallpapers', path: 'arknight/arknights-city-of-tears.1920x1080.mp4', title: 'City of Falling Rain', content: 'scenery', category: 'scenery', res: '1920x1080', tier: 1 },
@@ -117,6 +132,202 @@ export const LIVE_CATALOG = Object.freeze([
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/anime/Demon slayer nezuko kamado.mp4', title: 'Nezuko Crimson Flames', content: 'female', category: 'action', res: '1920x1080', tier: 2 },
   { repo: 'LeGitHubDeTai/AnimeBack', path: 'images/animated/Momo in the cityscape.mp4', title: 'Neon Cityscape Walk', content: 'female', category: 'cyberpunk', res: '1920x1080', tier: 2 }
 ]);
+
+export let LIVE_CATALOG = BUILTIN_LIVE_CATALOG;
+
+let activeCatalogState = {
+  catalogVersion: LIVE_CATALOG_VERSION,
+  syncedAt: 0,
+  source: 'builtin'
+};
+
+function sanitizeCatalogItem(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const repo = String(raw.repo || '').trim();
+  const path = String(raw.path || '').trim();
+  const title = String(raw.title || '').trim();
+  const content = String(raw.content || '').trim();
+  const category = String(raw.category || 'scenery').trim().toLowerCase();
+  const res = String(raw.res || '1920x1080').trim();
+  const tier = raw.tier === 1 ? 1 : 2;
+
+  if (!REPO_PATTERN.test(repo)) return null;
+  if (
+    !path ||
+    path.startsWith('/') ||
+    path.includes('..') ||
+    /^[a-z]+:/i.test(path) ||
+    !/\.(mp4|webm)$/i.test(path)
+  ) {
+    return null;
+  }
+  if (!title || title.length > 80) return null;
+  if (!VALID_CONTENTS.has(content)) return null;
+  if (!CATEGORY_PATTERN.test(category)) return null;
+
+  return Object.freeze({
+    repo,
+    path,
+    title,
+    content,
+    category,
+    res: RES_PATTERN.test(res) ? res : '1920x1080',
+    tier
+  });
+}
+
+export function validateCatalogPayload(payload) {
+  if (!payload || typeof payload !== 'object') return null;
+  const ver = Number(payload.catalogVersion);
+  if (!Number.isInteger(ver) || ver < LIVE_CATALOG_VERSION) return null;
+  if (!Array.isArray(payload.items) || payload.items.length < 10) return null;
+
+  const clean = [];
+  const seen = new Set();
+  for (const raw of payload.items) {
+    const item = sanitizeCatalogItem(raw);
+    if (!item) continue;
+    const key = `${item.repo}:${item.path}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    clean.push(item);
+  }
+  if (clean.length < 10) return null;
+  return { catalogVersion: ver, items: Object.freeze(clean) };
+}
+
+export function getActiveCatalogVersion() {
+  return activeCatalogState.catalogVersion;
+}
+
+export function getLiveCatalogMeta() {
+  return {
+    catalogVersion: activeCatalogState.catalogVersion,
+    count: LIVE_CATALOG.length,
+    syncedAt: activeCatalogState.syncedAt,
+    source: activeCatalogState.source
+  };
+}
+
+export async function initLiveCatalog() {
+  try {
+    const cached = await localGet(OTA_CATALOG_KEY, null);
+    if (cached && cached.catalogVersion >= LIVE_CATALOG_VERSION) {
+      const validated = validateCatalogPayload(cached);
+      if (validated) {
+        LIVE_CATALOG = validated.items;
+        activeCatalogState = {
+          catalogVersion: validated.catalogVersion,
+          syncedAt: Number(cached.syncedAt) || 0,
+          source: 'ota'
+        };
+        return getLiveCatalogMeta();
+      }
+    }
+  } catch {
+    // Keep built-in fallback on storage failure
+  }
+  LIVE_CATALOG = BUILTIN_LIVE_CATALOG;
+  activeCatalogState = {
+    catalogVersion: LIVE_CATALOG_VERSION,
+    syncedAt: 0,
+    source: 'builtin'
+  };
+  return getLiveCatalogMeta();
+}
+
+export async function syncRemoteCatalog({ force = false } = {}) {
+  const prevVersion = activeCatalogState.catalogVersion;
+  try {
+    const cached = await localGet(OTA_CATALOG_KEY, null);
+    if (
+      !force &&
+      cached &&
+      typeof cached.syncedAt === 'number' &&
+      Date.now() - cached.syncedAt < OTA_SYNC_TTL_MS
+    ) {
+      const validated = validateCatalogPayload(cached);
+      if (validated) {
+        LIVE_CATALOG = validated.items;
+        activeCatalogState = {
+          catalogVersion: validated.catalogVersion,
+          syncedAt: cached.syncedAt,
+          source: 'ota'
+        };
+        return { ...getLiveCatalogMeta(), updated: false, error: '' };
+      }
+    }
+    if (!force) {
+      const lastAttempt = await localGet(OTA_ATTEMPT_KEY, 0);
+      if (typeof lastAttempt === 'number' && Date.now() - lastAttempt < OTA_ERROR_RETRY_MS) {
+        return { ...getLiveCatalogMeta(), updated: false, error: '' };
+      }
+    }
+  } catch {
+    // Proceed to network fetch
+  }
+
+  const urls = force
+    ? [`${OTA_RAW_URL}?t=${Date.now()}`, `${OTA_CDN_URL}?t=${Date.now()}`]
+    : [OTA_CDN_URL, OTA_RAW_URL];
+
+  let lastErr = null;
+  for (const url of urls) {
+    const controller = new AbortController();
+    const timer = globalThis.setTimeout(() => controller.abort(), 8000);
+    try {
+      const resp = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!resp.ok) {
+        lastErr = new Error(`HTTP ${resp.status}`);
+        continue;
+      }
+      const json = await resp.json();
+      const validated = validateCatalogPayload(json);
+      if (!validated) {
+        lastErr = new Error('Invalid OTA catalog payload');
+        continue;
+      }
+
+      const syncedAt = Date.now();
+      const prevIds = new Set(LIVE_CATALOG.map((item) => getLiveEntryKey(item)));
+      const newIds = new Set(validated.items.map((item) => getLiveEntryKey(item)));
+      const listChanged =
+        validated.catalogVersion > prevVersion ||
+        prevIds.size !== newIds.size ||
+        [...newIds].some((k) => !prevIds.has(k));
+
+      LIVE_CATALOG = validated.items;
+      activeCatalogState = {
+        catalogVersion: validated.catalogVersion,
+        syncedAt,
+        source: 'ota'
+      };
+      await localSet(OTA_ATTEMPT_KEY, syncedAt);
+      await localSet(OTA_CATALOG_KEY, {
+        catalogVersion: validated.catalogVersion,
+        items: validated.items,
+        syncedAt
+      });
+      return { ...getLiveCatalogMeta(), updated: listChanged, error: '' };
+    } catch (err) {
+      lastErr = err;
+    } finally {
+      globalThis.clearTimeout(timer);
+    }
+  }
+
+  try {
+    await localSet(OTA_ATTEMPT_KEY, Date.now());
+  } catch {
+    // Ignore cooldown write error
+  }
+
+  return {
+    ...getLiveCatalogMeta(),
+    updated: false,
+    error: lastErr?.message || 'Offline'
+  };
+}
 
 function encodeRepoPath(path) {
   return String(path || '')

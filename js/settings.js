@@ -33,6 +33,7 @@ import {
   setLayoutEditMode,
   resetWidgetPositions
 } from './layout.js';
+import { getLiveCatalogMeta, initLiveCatalog, syncRemoteCatalog } from './live-catalog.js';
 import {
   checkForExtensionUpdate,
   dismissUpdateVersion,
@@ -733,7 +734,25 @@ function bindSettingsControls(overlayController) {
     updateWeather(true);
   });
 
-  // Export JSON Backup
+  // Sync OTA Wallpaper Catalog & Check App Updates
+  dom.syncCatalogBtn?.addEventListener('click', async () => {
+    dom.syncCatalogBtn.disabled = true;
+    if (dom.updateCatalogText) dom.updateCatalogText.textContent = 'Syncing wallpaper catalog...';
+    try {
+      const res = await syncRemoteCatalog({ force: true });
+      renderCatalogStatus(res);
+      showToast(
+        res.error
+          ? 'Could not reach wallpaper catalog'
+          : res.updated
+            ? `Synced ${res.count} wallpapers (v${res.catalogVersion})`
+            : `Wallpaper catalog up to date (${res.count} loops)`
+      );
+    } finally {
+      dom.syncCatalogBtn.disabled = false;
+    }
+  });
+
   dom.checkUpdatesBtn?.addEventListener('click', async () => {
     dom.checkUpdatesBtn.disabled = true;
     if (dom.updateStatusText) dom.updateStatusText.textContent = 'Checking GitHub...';
@@ -913,6 +932,8 @@ export function initSettings(settings, onSettingsPatch, overlayController) {
   dom.clearCityBtn = document.getElementById('clear-city-btn');
   dom.refreshWeatherBtn = document.getElementById('refresh-weather-btn');
 
+  dom.syncCatalogBtn = document.getElementById('sync-catalog-btn');
+  dom.updateCatalogText = document.getElementById('update-catalog-text');
   dom.checkUpdatesBtn = document.getElementById('check-updates-btn');
   dom.settingsUpdateBox = document.getElementById('settings-update-box');
   dom.updateStatusText = document.getElementById('update-status-text');
@@ -971,15 +992,30 @@ async function applyUpdateUI(info, { showBanner = true } = {}) {
   dom.updateBannerPill.hidden = true;
 }
 
+function renderCatalogStatus(meta) {
+  if (!dom.updateCatalogText || !meta) return;
+  const tag = meta.source === 'ota' ? `OTA v${meta.catalogVersion}` : `v${meta.catalogVersion}`;
+  dom.updateCatalogText.textContent = `Wallpapers: ${meta.count} loops (${tag})`;
+}
+
 async function initUpdateUI() {
+  renderCatalogStatus(getLiveCatalogMeta());
   if (dom.updateStatusText) {
     dom.updateStatusText.textContent = `v${getInstalledVersion()} · Up to date`;
   }
   const cached = await getCachedUpdateState();
   await applyUpdateUI(cached);
 
+  chrome?.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes?.aether_ota_catalog_v1) return;
+    initLiveCatalog()
+      .then((meta) => renderCatalogStatus(meta))
+      .catch(() => {});
+  });
+
   window.setTimeout(async () => {
     const info = await checkForExtensionUpdate({ force: false });
     await applyUpdateUI(info);
+    renderCatalogStatus(getLiveCatalogMeta());
   }, 1500);
 }
