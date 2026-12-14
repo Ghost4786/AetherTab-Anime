@@ -6,7 +6,12 @@ import {
   loadNotes,
   applyVisualVariables
 } from './storage.js';
-import { initWallpaper, syncWallpaperSettings } from './wallpaper.js';
+import {
+  initWallpaper,
+  syncWallpaperSettings,
+  setWallpaperPauseReason
+} from './wallpaper.js';
+import { initMotion, syncMotionSettings, setMotionPauseReason } from './motion.js';
 import { initClock, updateClockSettings } from './clock.js';
 import { initBookmarks } from './bookmarks.js';
 import {
@@ -49,6 +54,12 @@ function initLiquidPointerSheen() {
     'pointermove',
     (event) => {
       if (event.pointerType === 'touch') return;
+      if (
+        document.body.classList.contains('is-video-active') &&
+        document.body.classList.contains('is-video-eco')
+      ) {
+        return;
+      }
       lastEvent = event;
       if (rafPending) return;
       rafPending = true;
@@ -89,6 +100,7 @@ async function bootstrapAetherTab() {
       await saveSettings(currentSettings);
       applyVisualVariables(currentSettings);
       syncWallpaperSettings(currentSettings);
+      syncMotionSettings(currentSettings);
       applyWidgetVisibility(currentSettings);
       updateClockSettings(currentSettings);
       syncLayoutSettings(currentSettings);
@@ -96,10 +108,35 @@ async function bootstrapAetherTab() {
       return currentSettings;
     };
 
+    const setMediaPause = (reason, paused) => {
+      setWallpaperPauseReason(reason, paused);
+      setMotionPauseReason(reason, paused);
+    };
+
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (document.hidden) setMediaPause('hidden', true);
+    if (reducedMotionMq.matches) setMediaPause('reduced', true);
+
+    document.addEventListener('visibilitychange', () => {
+      setMediaPause('hidden', document.hidden);
+    });
+    window.addEventListener('blur', () => setMediaPause('blur', true));
+    window.addEventListener('focus', () => setMediaPause('blur', false));
+    document.addEventListener('aether:overlay-change', (event) => {
+      setMediaPause('overlay', Boolean(event.detail?.open));
+    });
+    document.addEventListener('aether:layout-change', (event) => {
+      setMediaPause('layout', Boolean(event.detail?.editing));
+    });
+    reducedMotionMq.addEventListener('change', (event) => {
+      setMediaPause('reduced', event.matches);
+    });
+
     initClock(currentSettings, async (newName) => {
       await patchSettings({ userName: newName });
     });
 
+    initMotion(currentSettings);
     initSettings(currentSettings, patchSettings, overlayController);
 
     // Initialize Bookmarks, Widgets, and initial Wallpaper before revealing HUD

@@ -1,7 +1,7 @@
 .quick-dock {
   display: inline-flex;
   align-items: center;
-  gap: calc(10px * var(--widget-scale, 1));
+  gap: 0;
   padding: calc(8px * var(--widget-scale, 1)) calc(12px * var(--widget-scale, 1));
   border-radius: calc(24px * var(--widget-scale, 1));
   max-width: min(780px, 94vw);
@@ -55,12 +55,15 @@
     0 6px 16px rgba(0, 0, 0, 0.2);
   transform-origin: center bottom;
   transform: translateY(var(--dock-lift)) scale(var(--dock-scale));
-  will-change: transform;
   transition:
     transform 140ms var(--ease-spring),
     background-color var(--dur-fast) var(--ease-spring),
     border-color var(--dur-fast) var(--ease-spring),
     box-shadow var(--dur-fast) var(--ease-spring);
+}
+
+.dock-list:hover .dock-link {
+  will-change: transform;
 }
 
 .dock-item:hover .dock-link {
@@ -219,30 +222,95 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(44px * var(--widget-scale, 1));
-  height: calc(44px * var(--widget-scale, 1));
-  border-radius: calc(15px * var(--widget-scale, 1));
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  color: var(--text-secondary);
+  width: 0;
+  height: calc(28px * var(--widget-scale, 1));
+  margin-left: 0;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 0 solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: rgba(240, 244, 252, 0.72);
   cursor: pointer;
   flex-shrink: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.65);
   transition:
-    transform var(--dur-fast) var(--ease-spring),
+    width var(--dur-med) var(--ease-spring),
+    margin-left var(--dur-med) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-spring),
+    transform var(--dur-med) var(--ease-spring),
     background-color var(--dur-fast) var(--ease-spring),
     border-color var(--dur-fast) var(--ease-spring),
+    box-shadow var(--dur-fast) var(--ease-spring),
     color var(--dur-fast) var(--ease-spring);
 }
 
-.dock-add-btn .icon {
-  width: calc(15px * var(--widget-scale, 1));
-  height: calc(15px * var(--widget-scale, 1));
+/* Hairline macOS-style separator preceding the Add orb */
+.dock-add-btn::before {
+  content: "";
+  position: absolute;
+  left: calc(-8px * var(--widget-scale, 1));
+  top: 50%;
+  width: 1px;
+  height: calc(18px * var(--widget-scale, 1));
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-50%) scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease-spring),
+    transform var(--dur-med) var(--ease-spring);
 }
 
-.dock-add-btn:hover {
-  transform: translateY(-4px) scale(1.08);
-  background: rgba(var(--accent-rgb), 0.18);
-  border-color: rgba(var(--accent-rgb), 0.48);
+.quick-dock:hover .dock-add-btn,
+.quick-dock:focus-within .dock-add-btn {
+  width: calc(28px * var(--widget-scale, 1));
+  margin-left: calc(16px * var(--widget-scale, 1));
+  margin-right: calc(2px * var(--widget-scale, 1));
+  border-width: 1px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.quick-dock:hover .dock-add-btn::before,
+.quick-dock:focus-within .dock-add-btn::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+
+.dock-list:empty + .dock-add-btn {
+  width: calc(34px * var(--widget-scale, 1));
+  height: calc(34px * var(--widget-scale, 1));
+  margin-left: 0;
+  border-width: 1px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.dock-list:empty + .dock-add-btn::before {
+  display: none;
+}
+
+.dock-add-btn .icon {
+  width: calc(13px * var(--widget-scale, 1));
+  height: calc(13px * var(--widget-scale, 1));
+  transition: transform var(--dur-med) var(--ease-spring);
+}
+
+.quick-dock .dock-add-btn:hover {
+  transform: scale(1.12);
+  background: rgba(var(--accent-rgb), 0.22);
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 0 14px rgba(var(--accent-rgb), 0.28);
   color: var(--text-primary);
+}
+
+.quick-dock .dock-add-btn:hover .icon {
+  transform: rotate(90deg);
 }

@@ -12,6 +12,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wallpaperCadence: 'newtab',
   wallpaperPinned: false,
   wallpaperMode: 'wallhaven',
+  liveEnabled: false,
+  liveSource: 'video',
+  liveContent: 'mixed',
+  liveCategory: 'all',
+  liveEcoGlass: true,
+  motionEffect: 'sakura',
   searchEngine: 'google',
   bookmarksView: 'grid',
   showSearch: true,
@@ -198,6 +204,8 @@ export function applyVisualVariables(
 
   if (document.body) {
     document.body.classList.toggle('is-liquid-refract', Boolean(settings.liquidRefraction));
+    document.body.classList.toggle('is-video-eco', settings.liveEcoGlass !== false);
+    document.body.classList.toggle('is-video-blurred', Number(settings.wallpaperBlur) > 0);
     document.body.dataset.clockStyle = settings.clockStyle || 'editorial';
   }
 
@@ -234,6 +242,9 @@ export function applyVisualVariables(
         wallpaperCadence: settings.wallpaperCadence || 'newtab',
         wallpaperPinned: Boolean(settings.wallpaperPinned),
         wallpaperMode: settings.wallpaperMode || 'wallhaven',
+        liveEnabled: Boolean(settings.liveEnabled),
+        liveSource: settings.liveSource || 'video',
+        liveEcoGlass: settings.liveEcoGlass !== false,
         accentColor: finalAccent,
         accentRgb: finalRgb,
         avgLuma: typeof finalLuma === 'number' ? finalLuma : null,

@@ -49,11 +49,18 @@
       root.setProperty('--boot-preview', `url("${chosenPreview}")`);
     }
 
-    if (data.liquidRefraction === true || typeof data.clockStyle === 'string') {
+    if (
+      data.liquidRefraction === true ||
+      typeof data.clockStyle === 'string' ||
+      data.liveEcoGlass !== undefined ||
+      typeof data.wallpaperBlur === 'number'
+    ) {
       document.addEventListener('DOMContentLoaded', () => {
         if (data.liquidRefraction === true) {
           document.body.classList.add('is-liquid-refract');
         }
+        document.body.classList.toggle('is-video-eco', data.liveEcoGlass !== false);
+        document.body.classList.toggle('is-video-blurred', Number(data.wallpaperBlur) > 0);
         if (typeof data.clockStyle === 'string') {
           document.body.dataset.clockStyle = data.clockStyle;
         }

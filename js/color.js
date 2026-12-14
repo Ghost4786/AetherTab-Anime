@@ -102,6 +102,89 @@ async function decodeBlobToSource(blob) {
   }
 }
 
+function extractPaletteFromCanvas(canvas, ctx, width, height) {
+  const { data } = ctx.getImageData(0, 0, SAMPLE_W, SAMPLE_H);
+
+  // Vibrancy-weighted quantized HSL buckets (12 hue x 3 sat x 3 light) + average luminance
+  const buckets = new Map();
+  let lumaSum = 0;
+  let pixelCount = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3];
+    if (a < 128) continue;
+
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    lumaSum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    pixelCount += 1;
+    const { h, s, l } = rgbToHsl(r, g, b);
+
+    // De-prioritize near-black, pure white, or washed-out grays
+    if (l < 0.08 || l > 0.94 || s < 0.12) continue;
+
+    const hBin = Math.min(11, Math.floor(h * 12));
+    const sBin = Math.min(2, Math.floor(s * 3));
+    const lBin = Math.min(2, Math.floor(l * 3));
+    const key = `${hBin}:${sBin}:${lBin}`;
+
+    const weight = 0.25 + s * 2.4 + (1 - Math.abs(l - 0.52));
+    const entry = buckets.get(key) || { weight: 0, rSum: 0, gSum: 0, bSum: 0 };
+    entry.weight += weight;
+    entry.rSum += r * weight;
+    entry.gSum += g * weight;
+    entry.bSum += b * weight;
+    buckets.set(key, entry);
+  }
+
+  let finalHex = '#7cc4ff';
+  let finalRgb = '124, 196, 255';
+
+  if (buckets.size > 0) {
+    let best = null;
+    for (const entry of buckets.values()) {
+      if (!best || entry.weight > best.weight) {
+        best = entry;
+      }
+    }
+
+    if (best && best.weight > 0) {
+      const avgR = best.rSum / best.weight;
+      const avgG = best.gSum / best.weight;
+      const avgB = best.bSum / best.weight;
+      const hsl = rgbToHsl(avgR, avgG, avgB);
+
+      // Clamp S and L for balanced contrast on frosted glass without neon washout
+      const clampedS = clamp(hsl.s, 0.42, 0.76);
+      const clampedL = clamp(hsl.l, 0.58, 0.72);
+      const tuned = hslToRgb(hsl.h, clampedS, clampedL);
+      finalHex = rgbToHex(tuned.r, tuned.g, tuned.b);
+      finalRgb = `${tuned.r}, ${tuned.g}, ${tuned.b}`;
+    }
+  }
+
+  let previewDataUrl = '';
+  try {
+    previewDataUrl = canvas.toDataURL('image/webp', 0.55);
+    if (!previewDataUrl.startsWith('data:image/webp')) {
+      previewDataUrl = canvas.toDataURL('image/jpeg', 0.55);
+    }
+  } catch {
+    previewDataUrl = '';
+  }
+
+  const avgLuma = pixelCount > 0 ? lumaSum / pixelCount : 0.35;
+
+  return {
+    accentHex: finalHex,
+    accentRgb: finalRgb,
+    avgLuma: Number(avgLuma.toFixed(3)),
+    previewDataUrl,
+    width,
+    height
+  };
+}
+
 export async function analyzeImageBlob(blob) {
   const decoded = await decodeBlobToSource(blob);
 
@@ -114,6 +197,7 @@ export async function analyzeImageBlob(blob) {
       return {
         accentHex: '#7cc4ff',
         accentRgb: '124, 196, 255',
+        avgLuma: 0.35,
         previewDataUrl: '',
         width: decoded.width,
         height: decoded.height
@@ -121,87 +205,114 @@ export async function analyzeImageBlob(blob) {
     }
 
     ctx.drawImage(decoded.source, 0, 0, SAMPLE_W, SAMPLE_H);
-    const { data } = ctx.getImageData(0, 0, SAMPLE_W, SAMPLE_H);
-
-    // Vibrancy-weighted quantized HSL buckets (12 hue x 3 sat x 3 light) + average luminance
-    const buckets = new Map();
-    let lumaSum = 0;
-    let pixelCount = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      if (a < 128) continue;
-
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      lumaSum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-      pixelCount += 1;
-      const { h, s, l } = rgbToHsl(r, g, b);
-
-      // De-prioritize near-black, pure white, or washed-out grays
-      if (l < 0.08 || l > 0.94 || s < 0.12) continue;
-
-      const hBin = Math.min(11, Math.floor(h * 12));
-      const sBin = Math.min(2, Math.floor(s * 3));
-      const lBin = Math.min(2, Math.floor(l * 3));
-      const key = `${hBin}:${sBin}:${lBin}`;
-
-      const weight = 0.25 + s * 2.4 + (1 - Math.abs(l - 0.52));
-      const entry = buckets.get(key) || { weight: 0, rSum: 0, gSum: 0, bSum: 0 };
-      entry.weight += weight;
-      entry.rSum += r * weight;
-      entry.gSum += g * weight;
-      entry.bSum += b * weight;
-      buckets.set(key, entry);
-    }
-
-    let finalHex = '#7cc4ff';
-    let finalRgb = '124, 196, 255';
-
-    if (buckets.size > 0) {
-      let best = null;
-      for (const entry of buckets.values()) {
-        if (!best || entry.weight > best.weight) {
-          best = entry;
-        }
-      }
-
-      if (best && best.weight > 0) {
-        const avgR = best.rSum / best.weight;
-        const avgG = best.gSum / best.weight;
-        const avgB = best.bSum / best.weight;
-        const hsl = rgbToHsl(avgR, avgG, avgB);
-
-        // Clamp S and L for high legibility on dark frosted glass
-        const clampedS = clamp(hsl.s, 0.48, 0.84);
-        const clampedL = clamp(hsl.l, 0.60, 0.74);
-        const tuned = hslToRgb(hsl.h, clampedS, clampedL);
-        finalHex = rgbToHex(tuned.r, tuned.g, tuned.b);
-        finalRgb = `${tuned.r}, ${tuned.g}, ${tuned.b}`;
-      }
-    }
-
-    let previewDataUrl = '';
-    try {
-      previewDataUrl = canvas.toDataURL('image/webp', 0.55);
-      if (!previewDataUrl.startsWith('data:image/webp')) {
-        previewDataUrl = canvas.toDataURL('image/jpeg', 0.55);
-      }
-    } catch {
-      previewDataUrl = '';
-    }
-
-    const avgLuma = pixelCount > 0 ? lumaSum / pixelCount : 0.35;
-
-    return {
-      accentHex: finalHex,
-      accentRgb: finalRgb,
-      avgLuma: Number(avgLuma.toFixed(3)),
-      previewDataUrl,
-      width: decoded.width,
-      height: decoded.height
-    };
+    return extractPaletteFromCanvas(canvas, ctx, decoded.width, decoded.height);
   } finally {
     decoded.cleanup();
+  }
+}
+
+export function analyzeVideoElement(video) {
+  const width = video?.videoWidth || 1920;
+  const height = video?.videoHeight || 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = SAMPLE_W;
+  canvas.height = SAMPLE_H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx || !video || video.readyState < 2) {
+    return {
+      accentHex: '#7cc4ff',
+      accentRgb: '124, 196, 255',
+      avgLuma: 0.35,
+      previewDataUrl: '',
+      width,
+      height
+    };
+  }
+
+  ctx.drawImage(video, 0, 0, SAMPLE_W, SAMPLE_H);
+  return extractPaletteFromCanvas(canvas, ctx, width, height);
+}
+
+export async function analyzeVideoBlob(blob) {
+  const objUrl = URL.createObjectURL(blob);
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+
+  try {
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (ok, err) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        if (ok) resolve();
+        else reject(err || new Error('Video frame capture failed'));
+      };
+
+      const timer = window.setTimeout(() => done(false, new Error('Video decode timeout')), 4500);
+
+      video.addEventListener(
+        'loadeddata',
+        () => {
+          const targetSeek = Number.isFinite(video.duration) && video.duration > 0.4 ? 0.18 : 0;
+          if (targetSeek > 0) {
+            const seekTimer = window.setTimeout(() => done(true), 600);
+            video.addEventListener(
+              'seeked',
+              () => {
+                window.clearTimeout(seekTimer);
+                done(true);
+              },
+              { once: true }
+            );
+            try {
+              video.currentTime = targetSeek;
+            } catch {
+              window.clearTimeout(seekTimer);
+              done(true);
+            }
+          } else {
+            done(true);
+          }
+        },
+        { once: true }
+      );
+
+      video.addEventListener(
+        'error',
+        () => done(false, new Error('Unsupported or corrupt video stream')),
+        { once: true }
+      );
+
+      video.src = objUrl;
+      video.load();
+    });
+
+    const width = video.videoWidth || 1920;
+    const height = video.videoHeight || 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = SAMPLE_W;
+    canvas.height = SAMPLE_H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) {
+      return {
+        accentHex: '#7cc4ff',
+        accentRgb: '124, 196, 255',
+        avgLuma: 0.35,
+        previewDataUrl: '',
+        width,
+        height
+      };
+    }
+
+    ctx.drawImage(video, 0, 0, SAMPLE_W, SAMPLE_H);
+    return extractPaletteFromCanvas(canvas, ctx, width, height);
+  } finally {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(objUrl);
   }
 }

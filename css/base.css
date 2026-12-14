@@ -173,6 +173,48 @@ body.is-liquid-refract .glass-pill {
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(205%) contrast(1.08) url(#liquid-glass-lens);
 }
 
+/* Glossy Obsidian Eco Glass on Live Video: skips per-frame backdrop blur shaders while preserving bright specular rims */
+body.is-video-active.is-video-eco {
+  --glass-bg: rgba(12, 16, 26, 0.52);
+}
+
+body.is-video-active.is-video-eco .glass-surface,
+body.is-video-active.is-video-eco .glass-pill {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(
+      158deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 45%,
+      rgba(var(--accent-rgb), 0.12) 100%
+    ),
+    rgba(11, 15, 25, 0.50);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px rgba(0, 0, 0, 0.30),
+    0 0 18px rgba(var(--accent-rgb), 0.14);
+}
+
+/* Cap backdrop blur when Eco Glass is off over live video so frames never drop */
+body.is-video-active:not(.is-video-eco) .glass-surface,
+body.is-video-active:not(.is-video-eco) .glass-pill {
+  backdrop-filter: blur(min(var(--glass-blur), 10px)) saturate(145%);
+  -webkit-backdrop-filter: blur(min(var(--glass-blur), 10px)) saturate(145%);
+}
+
+body.is-video-active.is-video-eco .search-shell {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.is-video-active.is-video-eco [data-liquid]::after,
+body.is-video-active.is-video-eco .glass-surface::before,
+body.is-video-active.is-video-eco .glass-pill::before {
+  display: none;
+}
+
 /* Consolidated Whisper HUD Capsules */
 .hud-capsule,
 .hud-pill {

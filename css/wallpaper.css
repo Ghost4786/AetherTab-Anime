@@ -29,6 +29,10 @@
   transition: opacity var(--dur-slow) var(--ease-spring);
 }
 
+.wallpaper-boot-layer[hidden] {
+  display: none;
+}
+
 .wallpaper-layer {
   position: absolute;
   inset: 0;
@@ -47,9 +51,96 @@
   opacity: 1;
 }
 
+/* Omit filter and transform at 0 blur so Chromium can promote video to hardware plane */
+.wallpaper-video-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 320ms var(--ease-spring);
+  pointer-events: none;
+}
+
+body.is-video-blurred .wallpaper-video-layer {
+  filter: blur(var(--wallpaper-blur));
+  transform: scale(var(--wallpaper-scale));
+}
+
+.wallpaper-video-layer.is-leaving {
+  z-index: 1;
+  opacity: 1;
+}
+
+.wallpaper-video-layer.is-active {
+  z-index: 2;
+  opacity: 1;
+}
+
+.wallpaper-motion-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-spring);
+}
+
+.wallpaper-motion-canvas:not(.is-active) {
+  display: none;
+}
+
+.wallpaper-motion-canvas.is-active {
+  opacity: 1;
+}
+
+/* Collapse non-essential fullscreen composited layers over playing video */
+body.is-video-active .wallpaper-fallback-gradient,
+body.is-video-active .etched-grain-layer,
+body.is-video-active .wallpaper-layer:not(.is-active) {
+  display: none;
+}
+
+body.is-video-active.is-video-eco .ambient-accent-halo {
+  display: none;
+}
+
+@keyframes aetherSlowDrift {
+  0% {
+    transform: scale(calc(var(--wallpaper-scale) * 1.035)) translate3d(-0.9%, -0.45%, 0);
+  }
+  50% {
+    transform: scale(calc(var(--wallpaper-scale) * 1.065)) translate3d(0.9%, 0.45%, 0);
+  }
+  100% {
+    transform: scale(calc(var(--wallpaper-scale) * 1.035)) translate3d(-0.9%, -0.45%, 0);
+  }
+}
+
+body.is-motion-drift .wallpaper-layer.is-active {
+  animation: aetherSlowDrift 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+body.is-motion-paused .wallpaper-layer.is-active {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-motion-drift .wallpaper-layer.is-active {
+    animation: none !important;
+  }
+}
+
 .wallpaper-dim-scrim {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: rgba(6, 9, 15, calc(var(--wallpaper-dim) + var(--adaptive-scrim, 0)));
   pointer-events: none;
   transition: background-color var(--dur-fast) var(--ease-spring);
@@ -59,6 +150,7 @@
 .ambient-accent-halo {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background:
     radial-gradient(ellipse 46% 36% at 50% 44%, rgba(var(--accent-rgb), 0.14) 0%, transparent 72%),
     radial-gradient(ellipse 36% 18% at 50% 94%, rgba(var(--accent-rgb), 0.16) 0%, transparent 75%);
@@ -69,6 +161,7 @@
 .hero-vignette {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background: radial-gradient(
     ellipse 58% 48% at var(--vignette-x, 50%) var(--vignette-y, 48%),
     rgba(6, 9, 15, 0.54) 0%,
@@ -82,6 +175,7 @@
 .etched-grain-layer {
   position: absolute;
   inset: 0;
+  z-index: 3;
   background-image: url("../assets/grain.png");
   background-repeat: repeat;
   background-size: 96px 96px;
@@ -121,6 +215,21 @@
   backdrop-filter: var(--liquid-backdrop);
   -webkit-backdrop-filter: var(--liquid-backdrop);
   transform: translateY(-1px);
+}
+
+@keyframes aetherSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.capsule-btn.is-loading svg {
+  animation: aetherSpin 0.8s linear infinite;
+}
+
+body.is-video-active.is-video-eco .wallpaper-meta:hover {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .wallpaper-meta .icon {

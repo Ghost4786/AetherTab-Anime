@@ -555,6 +555,7 @@ export function setLayoutEditMode(enabled) {
   document.body.classList.toggle('is-layout-edit', isEditMode);
   if (dom.editBar) dom.editBar.hidden = !isEditMode;
   dom.editTriggerBtn?.setAttribute('aria-pressed', String(isEditMode));
+  document.dispatchEvent(new CustomEvent('aether:layout-change', { detail: { editing: isEditMode } }));
 }
 
 export function toggleLayoutEditMode() {

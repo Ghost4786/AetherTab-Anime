@@ -156,6 +156,15 @@ body[data-clock-style="mono"] .clock-display {
   letter-spacing: -0.04em;
 }
 
+body.is-video-active .clock-display {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: rgba(255, 255, 255, 0.96);
+  filter: none;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.52);
+}
+
 .clock-ampm {
   font-size: max(11px, calc(clamp(14px, 1.6vw, 19px) * var(--widget-scale, 1)));
   font-weight: 500;

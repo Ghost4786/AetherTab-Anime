@@ -17,6 +17,8 @@
   "host_permissions": [
     "https://wallhaven.cc/*",
     "https://w.wallhaven.cc/*",
+    "https://cdn.jsdelivr.net/*",
+    "https://raw.githubusercontent.com/*",
     "https://api.open-meteo.com/*",
     "https://geocoding-api.open-meteo.com/*"
   ],

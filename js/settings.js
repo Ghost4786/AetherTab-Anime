@@ -7,10 +7,14 @@ import {
 import {
   nextWallpaper,
   applyWallpaperTags,
+  applyLiveCategory,
+  applyLiveContent,
+  setLiveModeState,
   uploadCustomWallpaper,
   resetCustomWallpaper,
   setWallpaperPinned
 } from './wallpaper.js';
+import { syncMotionSettings } from './motion.js';
 import { updateClockSettings } from './clock.js';
 import {
   getDockItems,
@@ -93,10 +97,19 @@ function syncTriggerAria(openId) {
 export function createOverlayController() {
   const backdrop = document.getElementById('drawer-backdrop');
 
+  const emitOverlayChange = () => {
+    document.dispatchEvent(
+      new CustomEvent('aether:overlay-change', {
+        detail: { open: activeOverlayId !== null || activeSubModalId !== null }
+      })
+    );
+  };
+
   const closeSubModal = () => {
     if (!activeSubModalId) return;
     hideOverlayElement(document.getElementById(activeSubModalId));
     activeSubModalId = null;
+    emitOverlayChange();
   };
 
   const closeAll = () => {
@@ -105,6 +118,7 @@ export function createOverlayController() {
     activeOverlayId = null;
     activeSubModalId = null;
     syncTriggerAria(null);
+    emitOverlayChange();
   };
 
   const closeTopOverlay = () => {
@@ -135,6 +149,7 @@ export function createOverlayController() {
     showOverlayElement(target);
     activeOverlayId = id;
     syncTriggerAria(id);
+    emitOverlayChange();
   };
 
   const openSubModal = (id) => {
@@ -143,6 +158,7 @@ export function createOverlayController() {
     if (backdrop) showOverlayElement(backdrop);
     showOverlayElement(target);
     activeSubModalId = id;
+    emitOverlayChange();
   };
 
   backdrop?.addEventListener('click', closeTopOverlay);
@@ -214,6 +230,32 @@ export function populateSettingsForm(settings) {
   if (dom.resetCustomWpBtn) {
     dom.resetCustomWpBtn.hidden = settings.wallpaperMode !== 'custom';
   }
+  if (dom.liveCategory) dom.liveCategory.value = settings.liveCategory || 'all';
+  if (dom.motionEffect) dom.motionEffect.value = settings.motionEffect || 'sakura';
+  if (dom.liveEcoGlass) dom.liveEcoGlass.checked = settings.liveEcoGlass !== false;
+
+  const bgMode = !settings.liveEnabled
+    ? 'static'
+    : settings.liveSource === 'motion'
+      ? 'motion'
+      : 'video';
+
+  document.querySelectorAll('.mode-pill-btn[data-bg-mode]').forEach((btn) => {
+    const match = btn.dataset.bgMode === bgMode;
+    btn.classList.toggle('is-active', match);
+    btn.setAttribute('aria-pressed', String(match));
+  });
+
+  if (dom.artPanelStatic) dom.artPanelStatic.hidden = bgMode === 'video';
+  if (dom.artPanelMotion) dom.artPanelMotion.hidden = bgMode !== 'motion';
+  if (dom.artPanelVideo) dom.artPanelVideo.hidden = bgMode !== 'video';
+
+  const activeLiveContent = settings.liveContent || 'mixed';
+  document.querySelectorAll('.mode-pill-btn[data-live-content]').forEach((btn) => {
+    const match = btn.dataset.liveContent === activeLiveContent;
+    btn.classList.toggle('is-active', match);
+    btn.setAttribute('aria-pressed', String(match));
+  });
 
   if (dom.showSearch) dom.showSearch.checked = Boolean(settings.showSearch);
   if (dom.showDock) dom.showDock.checked = Boolean(settings.showDock);
@@ -264,6 +306,18 @@ function sanitizeImportedSettings(raw) {
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
   };
   const validCadences = new Set(['newtab', 'hourly', 'daily', 'manual']);
+  const validLiveContents = new Set(['mixed', 'scenery', 'male', 'female']);
+  const validLiveCategories = new Set([
+    'all',
+    'scenery',
+    'action',
+    'cyberpunk',
+    'cozy',
+    'cars',
+    'gacha',
+    'abstract'
+  ]);
+  const validMotionEffects = new Set(['sakura', 'drift', 'rain', 'fireflies', 'embers', 'off']);
   const validEngines = new Set(['google', 'duckduckgo', 'youtube', 'github', 'perplexity', 'brave']);
   const validClockStyles = new Set(['editorial', 'modern', 'serif', 'mono']);
   const validWidgetIds = new Set([
@@ -328,6 +382,15 @@ function sanitizeImportedSettings(raw) {
       : DEFAULT_SETTINGS.wallpaperCadence,
     wallpaperPinned: Boolean(raw?.wallpaperPinned),
     wallpaperMode: raw?.wallpaperMode === 'custom' ? 'custom' : 'wallhaven',
+    liveEnabled: Boolean(raw?.liveEnabled) && raw?.motionEffect !== 'off',
+    liveSource: raw?.liveSource === 'motion' ? 'motion' : 'video',
+    liveContent: validLiveContents.has(raw?.liveContent) ? raw.liveContent : 'mixed',
+    liveCategory: validLiveCategories.has(raw?.liveCategory) ? raw.liveCategory : 'all',
+    liveEcoGlass: raw?.liveEcoGlass !== undefined ? Boolean(raw.liveEcoGlass) : true,
+    motionEffect:
+      raw?.motionEffect !== 'off' && validMotionEffects.has(raw?.motionEffect)
+        ? raw.motionEffect
+        : 'sakura',
     searchEngine: validEngines.has(raw?.searchEngine)
       ? raw.searchEngine
       : DEFAULT_SETTINGS.searchEngine,
@@ -490,7 +553,7 @@ function bindSettingsControls(overlayController) {
   });
 
   dom.settingsNextWpBtn?.addEventListener('click', () => {
-    nextWallpaper();
+    nextWallpaper({ force: true });
   });
 
   dom.uploadWallpaperInput?.addEventListener('change', async () => {
@@ -505,6 +568,50 @@ function bindSettingsControls(overlayController) {
   dom.resetCustomWpBtn?.addEventListener('click', async () => {
     await resetCustomWallpaper();
     dom.resetCustomWpBtn.hidden = true;
+  });
+
+  document.querySelectorAll('.mode-pill-btn[data-bg-mode]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const mode = btn.dataset.bgMode;
+      if (mode === 'static') {
+        await setLiveModeState(false);
+        showToast('Static wallpaper active');
+      } else if (mode === 'motion') {
+        await setLiveModeState(true, 'motion');
+        showToast('Motion FX enabled');
+      } else {
+        await setLiveModeState(true, 'video');
+        showToast('Live video wallpapers enabled');
+      }
+    });
+  });
+
+  document.querySelectorAll('.mode-pill-btn[data-live-content]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const content = btn.dataset.liveContent || 'mixed';
+      await applyLiveContent(content);
+    });
+  });
+
+  dom.liveCategory?.addEventListener('change', async () => {
+    await applyLiveCategory(dom.liveCategory.value);
+  });
+
+  dom.liveEcoGlass?.addEventListener('change', async () => {
+    const eco = dom.liveEcoGlass.checked;
+    await onSettingsPatchCb({ liveEcoGlass: eco });
+    applyVisualVariables(appSettings);
+    showToast(eco ? 'Eco Glass enabled (lower CPU)' : 'Full glass blur over video enabled');
+  });
+
+  dom.motionEffect?.addEventListener('change', async () => {
+    const effect = dom.motionEffect.value;
+    await onSettingsPatchCb({ motionEffect: effect });
+    if (!appSettings.liveEnabled || appSettings.liveSource !== 'motion') {
+      await setLiveModeState(true, 'motion');
+    } else {
+      syncMotionSettings(appSettings);
+    }
   });
 
   // Widget visibility toggles
@@ -656,10 +763,12 @@ function bindSettingsControls(overlayController) {
 
       const cleanSettings = sanitizeImportedSettings(parsed.settings);
       await onSettingsPatchCb(cleanSettings);
+      await setLiveModeState(cleanSettings.liveEnabled, cleanSettings.liveSource);
       applyVisualVariables(appSettings);
       updateClockSettings(appSettings);
       applyWidgetVisibility(appSettings);
       setDockVisibility(appSettings.showDock);
+      syncMotionSettings(appSettings);
       populateSettingsForm(appSettings);
 
       if (Array.isArray(parsed.dock)) {
@@ -695,11 +804,13 @@ function bindSettingsControls(overlayController) {
     setResetButtonLabel('Reset All Settings');
 
     await onSettingsPatchCb({ ...DEFAULT_SETTINGS });
+    await setLiveModeState(false, 'video');
     await updateDockItemsFromBackup([...DEFAULT_DOCK]);
     applyVisualVariables(appSettings);
     updateClockSettings(appSettings);
     applyWidgetVisibility(appSettings);
     setDockVisibility(appSettings.showDock);
+    syncMotionSettings(appSettings);
     populateSettingsForm(appSettings);
     showToast('All settings reset to defaults');
   });
@@ -731,6 +842,12 @@ export function initSettings(settings, onSettingsPatch, overlayController) {
   dom.settingsNextWpBtn = document.getElementById('settings-next-wp-btn');
   dom.uploadWallpaperInput = document.getElementById('upload-wallpaper-input');
   dom.resetCustomWpBtn = document.getElementById('reset-custom-wp-btn');
+  dom.artPanelStatic = document.getElementById('art-panel-static');
+  dom.artPanelMotion = document.getElementById('art-panel-motion');
+  dom.artPanelVideo = document.getElementById('art-panel-video');
+  dom.liveCategory = document.getElementById('set-live-category');
+  dom.motionEffect = document.getElementById('set-motion-effect');
+  dom.liveEcoGlass = document.getElementById('set-live-eco-glass');
 
   dom.showSearch = document.getElementById('set-show-search');
   dom.showDock = document.getElementById('set-show-dock');
